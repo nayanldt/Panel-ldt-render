@@ -1,0 +1,19 @@
+{
+  "name": "ldt-discord-bot",
+  "version": "1.0.0",
+  "description": "Bot Discord slash commands pour LDT+",
+  "main": "index.js",
+  "type": "commonjs",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "start": "node index.js",
+    "panel:render": "node src/render-panel.js",
+    "deploy": "node src/deploy-commands.js"
+  },
+  "dependencies": {
+    "discord.js": "^14.16.3",
+    "dotenv": "^16.4.2"
+  }
+}

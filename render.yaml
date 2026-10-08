@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: ldt-embed-panel
+    runtime: node
+    plan: free
+    buildCommand: npm ci
+    startCommand: npm run panel:render
+    envVars:
+      - key: DISCORD_TOKEN
+        sync: false
+      - key: GUILD_ID
+        sync: false
+      - key: PANEL_PASSWORD
+        sync: false
