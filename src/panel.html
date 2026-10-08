@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LDT | Créateur d’embed</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #172d2a;
+      --muted: #627571;
+      --paper: #f2f5ef;
+      --panel: #ffffff;
+      --line: #dce5dc;
+      --green: #176b55;
+      --green-dark: #104c3c;
+      --lime: #d6e7b7;
+      --gold: #d9a441;
+      --error: #a63e37;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: radial-gradient(ellipse at 12% 0%, #e2edda 0, transparent 32rem), var(--paper);
+      font: 14px/1.45 "Segoe UI", sans-serif;
+    }
+    header {
+      min-height: 74px;
+      padding: 16px clamp(18px, 4vw, 56px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--line);
+      background: rgba(255,255,255,.8);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; font-weight: 700; letter-spacing: .04em; }
+    .mark { width: 36px; height: 36px; display: grid; place-items: center; color: white; background: var(--green); border-radius: 9px; }
+    .brand small { display: block; color: var(--muted); font-size: 11px; font-weight: 500; letter-spacing: 0; }
+    .local { color: var(--green-dark); font-size: 12px; }
+    main { width: min(1320px, 100%); margin: 0 auto; padding: 30px clamp(16px, 4vw, 56px) 56px; }
+    .intro { margin-bottom: 22px; display: flex; align-items: end; justify-content: space-between; gap: 20px; }
+    h1 { margin: 0; font: 600 28px/1.12 Georgia, serif; }
+    .intro p { margin: 8px 0 0; color: var(--muted); }
+    .workspace { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(300px, .8fr); gap: 22px; align-items: start; }
+    .editor, .preview-panel { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
+    .editor { padding: clamp(18px, 3vw, 30px); }
+    .preview-panel { padding: 20px; position: sticky; top: 18px; }
+    .section-title { margin: 0 0 14px; font-size: 13px; font-weight: 700; }
+    .section-title span { color: var(--muted); font-weight: 500; }
+    .form-section + .form-section { margin-top: 24px; padding-top: 22px; border-top: 1px solid var(--line); }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px 14px; }
+    .field { min-width: 0; }
+    .wide { grid-column: 1 / -1; }
+    label { display: block; margin-bottom: 6px; color: #38504a; font-size: 12px; font-weight: 650; }
+    input, textarea, select {
+      width: 100%; min-height: 40px; padding: 9px 11px; border: 1px solid #cbd8ce; border-radius: 5px;
+      color: var(--ink); background: #fff; font: inherit; outline: none;
+    }
+    textarea { min-height: 88px; resize: vertical; }
+    input:focus, textarea:focus, select:focus { border-color: var(--green); box-shadow: 0 0 0 3px #176b5519; }
+    input[type="color"] { width: 50px; min-height: 40px; padding: 4px; cursor: pointer; }
+    .color-row { display: flex; gap: 10px; align-items: center; }
+    .hint { margin: 5px 0 0; color: var(--muted); font-size: 11px; }
+    .check { display: flex; align-items: center; gap: 9px; min-height: 40px; }
+    .check input { width: 16px; min-height: 16px; accent-color: var(--green); }
+    .check label { margin: 0; }
+    .actions { margin-top: 22px; display: flex; align-items: center; gap: 14px; }
+    button { min-height: 42px; padding: 0 18px; border: 0; border-radius: 5px; color: #fff; background: var(--green); font: 650 13px "Segoe UI", sans-serif; cursor: pointer; }
+    button:hover { background: var(--green-dark); }
+    button:disabled { opacity: .6; cursor: wait; }
+    #result { color: var(--muted); font-size: 12px; }
+    #result.error { color: var(--error); }
+    .discord-label { margin: 0 0 13px; color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+    .embed-preview { min-height: 180px; padding: 15px 16px; border-left: 4px solid var(--gold); border-radius: 3px; background: #f7f9f6; }
+    .preview-author { margin-bottom: 10px; color: var(--muted); font-size: 12px; }
+    .preview-title { margin: 0 0 7px; color: #176b9a; font-size: 17px; font-weight: 700; overflow-wrap: anywhere; }
+    .preview-description { margin: 0; color: #344843; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .preview-fields { margin-top: 15px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .preview-field strong { display: block; margin-bottom: 3px; font-size: 12px; }
+    .preview-field span { display: block; color: #465b55; font-size: 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .preview-thumbnail { width: 64px; height: 64px; border-radius: 4px; object-fit: cover; }
+    .preview-image { display: block; width: 100%; max-height: 280px; margin-top: 14px; border-radius: 4px; object-fit: contain; }
+    .preview-footer { margin-top: 18px; padding-top: 12px; border-top: 1px solid var(--line); color: var(--muted); font-size: 11px; }
+    .preview-buttons { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 7px; }
+    .preview-button { padding: 6px 10px; border: 1px solid #c8d7d0; border-radius: 4px; color: var(--green-dark); background: white; font-size: 11px; }
+    @media (max-width: 820px) { .workspace { grid-template-columns: 1fr; } .preview-panel { position: static; } }
+    @media (max-width: 520px) { .grid { grid-template-columns: 1fr; } .wide { grid-column: auto; } .intro { align-items: start; flex-direction: column; } .local { display: none; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand"><div class="mark">L</div><div>LDT <small>OUTILS DU SERVEUR</small></div></div>
+    <div class="local">● Panneau local · non accessible depuis Internet</div>
+  </header>
+  <main>
+    <div class="intro">
+      <div><h1>Créer un embed</h1><p>Composez votre message puis envoyez-le dans un salon du serveur.</p></div>
+    </div>
+    <div class="workspace">
+      <form id="embed-form" class="editor">
+        <section class="form-section">
+          <h2 class="section-title">Destination</h2>
+          <div class="grid">
+            <div class="field wide"><label for="channel">Salon Discord</label><select id="channel" required><option value="">Chargement des salons…</option></select></div>
+          </div>
+        </section>
+        <section class="form-section">
+          <h2 class="section-title">Contenu <span>· au moins un élément visible</span></h2>
+          <div class="grid">
+            <div class="field wide"><label for="title">Titre</label><input id="title" maxlength="256" placeholder="Titre de l’embed"></div>
+            <div class="field wide"><label for="description">Description</label><textarea id="description" maxlength="4096" placeholder="Votre texte…"></textarea></div>
+            <div class="field"><label for="color">Couleur</label><div class="color-row"><input id="color" type="color" value="#176b55"></div></div>
+            <div class="field"><label for="url">Lien du titre</label><input id="url" type="url" placeholder="https://…"></div>
+            <div class="field"><label for="author">Auteur</label><input id="author" maxlength="256" placeholder="Nom de l’auteur"></div>
+            <div class="field"><label for="authorIcon">Icône auteur</label><input id="authorIcon" type="url" placeholder="https://…"></div>
+            <div class="field"><label for="footer">Footer</label><input id="footer" maxlength="2048" placeholder="Texte du footer"></div>
+            <div class="field"><label for="footerIcon">Icône footer</label><input id="footerIcon" type="url" placeholder="https://…"></div>
+            <div class="field"><label for="image">Image principale</label><input id="image" type="url" placeholder="https://…"></div>
+            <div class="field"><label for="thumbnail">Thumbnail</label><input id="thumbnail" type="url" placeholder="https://…"></div>
+            <div class="field check"><input id="timestamp" type="checkbox"><label for="timestamp">Ajouter l’heure actuelle</label></div>
+          </div>
+        </section>
+        <section class="form-section">
+          <h2 class="section-title">Champs et mentions</h2>
+          <div class="grid">
+            <div class="field wide"><label for="fields">Champs personnalisés</label><textarea id="fields" placeholder="Nom | Valeur | oui&#10;Autre | Valeur | non"></textarea><p class="hint">Un champ par ligne. « oui » ou « true » rend le champ inline.</p></div>
+            <div class="field"><label for="userId">ID utilisateur à mentionner</label><input id="userId" inputmode="numeric" placeholder="ID Discord (optionnel)"></div>
+            <div class="field"><label for="roleId">ID de rôle à mentionner</label><input id="roleId" inputmode="numeric" placeholder="ID Discord (optionnel)"></div>
+          </div>
+        </section>
+        <section class="form-section">
+          <h2 class="section-title">Boutons URL <span>· jusqu’à 5</span></h2>
+          <div class="field"><label for="buttons">Un bouton par ligne : Texte | URL</label><textarea id="buttons" placeholder="Documentation | https://exemple.com&#10;Support | https://exemple.com/aide"></textarea></div>
+        </section>
+        <div class="actions"><button id="submit" type="submit">Envoyer l’embed</button><span id="result" role="status"></span></div>
+      </form>
+      <aside class="preview-panel">
+        <p class="discord-label">Aperçu</p>
+        <div id="preview" class="embed-preview">
+          <div style="display:flex;justify-content:space-between;gap:12px;align-items:start"><div id="preview-author" class="preview-author"></div><img id="preview-thumbnail" class="preview-thumbnail" alt="" hidden></div>
+          <h3 id="preview-title" class="preview-title">Titre de l’embed</h3>
+          <p id="preview-description" class="preview-description">La description apparaîtra ici.</p>
+          <div id="preview-fields" class="preview-fields"></div>
+          <img id="preview-image" class="preview-image" alt="" hidden>
+          <div id="preview-footer" class="preview-footer"></div>
+          <div id="preview-buttons" class="preview-buttons"></div>
+        </div>
+      </aside>
+    </div>
+  </main>
+  <script>
+    const form = document.querySelector('#embed-form');
+    const result = document.querySelector('#result');
+    const channelSelect = document.querySelector('#channel');
+    const fieldValue = id => document.querySelector(`#${id}`).value.trim();
+
+    async function api(path, options = {}) {
+      const response = await fetch(path, {
+        ...options,
+        credentials: 'same-origin',
+        headers: { ...(options.headers || {}) }
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'Erreur du panneau local.');
+      return data;
+    }
+
+    async function loadChannels() {
+      try {
+        const { guilds } = await api('/api/channels');
+        channelSelect.replaceChildren(new Option('Choisir un salon…', ''));
+        for (const guild of guilds) {
+          const group = document.createElement('optgroup');
+          group.label = guild.name;
+          for (const channel of guild.channels) group.append(new Option(`# ${channel.name}`, channel.id));
+          if (group.children.length) channelSelect.append(group);
+        }
+        if (!channelSelect.querySelector('option[value]:not([value=""])')) {
+          channelSelect.replaceChildren(new Option('Aucun salon texte disponible', ''));
+        }
+      } catch (error) {
+        channelSelect.replaceChildren(new Option(error.message, ''));
+      }
+    }
+
+    function parseLines(id) {
+      return fieldValue(id).split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+    }
+
+    function updatePreview() {
+      const color = document.querySelector('#color').value;
+      document.querySelector('#preview').style.borderLeftColor = color;
+      document.querySelector('#preview-title').textContent = fieldValue('title') || 'Titre de l’embed';
+      document.querySelector('#preview-description').textContent = fieldValue('description') || 'La description apparaîtra ici.';
+      document.querySelector('#preview-author').textContent = fieldValue('author');
+      const footer = fieldValue('footer');
+      document.querySelector('#preview-footer').textContent = `${footer}${document.querySelector('#timestamp').checked ? ' · maintenant' : ''}`;
+      for (const [inputId, previewId] of [['image', 'preview-image'], ['thumbnail', 'preview-thumbnail']]) {
+        const image = document.querySelector(`#${previewId}`);
+        const value = fieldValue(inputId);
+        let safeUrl = '';
+        try {
+          const parsedUrl = new URL(value);
+          if (['http:', 'https:'].includes(parsedUrl.protocol)) safeUrl = parsedUrl.toString();
+        } catch { }
+        image.hidden = !safeUrl;
+        if (safeUrl) image.src = safeUrl;
+        else image.removeAttribute('src');
+      }
+
+      const fields = document.querySelector('#preview-fields');
+      fields.replaceChildren();
+      for (const line of parseLines('fields')) {
+        const [name, ...values] = line.split('|').map(part => part.trim());
+        const value = values.join(' | ').replace(/\s*\|\s*(oui|non|true|false)$/i, '');
+        const item = document.createElement('div');
+        item.className = 'preview-field';
+        const heading = document.createElement('strong');
+        const text = document.createElement('span');
+        heading.textContent = name || 'Champ';
+        text.textContent = value || 'Valeur';
+        item.append(heading, text);
+        fields.append(item);
+      }
+
+      const buttons = document.querySelector('#preview-buttons');
+      buttons.replaceChildren();
+      for (const line of parseLines('buttons').slice(0, 5)) {
+        const [label] = line.split('|');
+        const item = document.createElement('span');
+        item.className = 'preview-button';
+        item.textContent = label.trim();
+        buttons.append(item);
+      }
+    }
+
+    form.addEventListener('input', updatePreview);
+    form.addEventListener('change', updatePreview);
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      const submit = document.querySelector('#submit');
+      submit.disabled = true;
+      result.className = '';
+      result.textContent = 'Envoi…';
+      const payload = {
+        channelId: channelSelect.value,
+        title: fieldValue('title'),
+        description: fieldValue('description'),
+        color: document.querySelector('#color').value,
+        url: fieldValue('url'),
+        author: fieldValue('author'),
+        authorIcon: fieldValue('authorIcon'),
+        footer: fieldValue('footer'),
+        footerIcon: fieldValue('footerIcon'),
+        image: fieldValue('image'),
+        thumbnail: fieldValue('thumbnail'),
+        timestamp: document.querySelector('#timestamp').checked,
+        fields: fieldValue('fields'),
+        buttons: fieldValue('buttons'),
+        userId: fieldValue('userId'),
+        roleId: fieldValue('roleId')
+      };
+      try {
+        const data = await api('/api/send', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+        result.textContent = data.message;
+        form.reset();
+        document.querySelector('#color').value = '#176b55';
+        updatePreview();
+      } catch (error) {
+        result.className = 'error';
+        result.textContent = error.message;
+      } finally {
+        submit.disabled = false;
+      }
+    });
+
+    updatePreview();
+    loadChannels();
+  </script>
+</body>
+</html>
