@@ -3,280 +3,1198 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>LDT | Créateur d’embed</title>
+  <meta name="color-scheme" content="light dark">
+  <title>LDT | Discord Studio</title>
   <style>
     :root {
       color-scheme: light;
-      --ink: #172d2a;
-      --muted: #627571;
-      --paper: #f2f5ef;
-      --panel: #ffffff;
-      --line: #dce5dc;
-      --green: #176b55;
-      --green-dark: #104c3c;
-      --lime: #d6e7b7;
-      --gold: #d9a441;
-      --error: #a63e37;
+      --ink: #1b2926;
+      --muted: #71807a;
+      --paper: #edf1ed;
+      --panel: #fff;
+      --panel-soft: #f7f9f7;
+      --line: #dce4de;
+      --accent: #176b55;
+      --accent-strong: #10513f;
+      --accent-soft: #e6f1e9;
+      --danger: #b6443d;
+      --shadow: 0 16px 42px #203a2b12;
+      --radius: 12px;
+      --density: 1;
+      --emoji-size: 32px;
+    }
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --ink: #e5eee9;
+      --muted: #a0afa8;
+      --paper: #121916;
+      --panel: #1b2420;
+      --panel-soft: #202b26;
+      --line: #34423a;
+      --accent: #7bc5a2;
+      --accent-strong: #9cddbb;
+      --accent-soft: #293d33;
+      --danger: #ff938b;
+      --shadow: 0 16px 42px #0005;
     }
     * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      color: var(--ink);
-      background: radial-gradient(ellipse at 12% 0%, #e2edda 0, transparent 32rem), var(--paper);
-      font: 14px/1.45 "Segoe UI", sans-serif;
-    }
-    header {
-      min-height: 74px;
-      padding: 16px clamp(18px, 4vw, 56px);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      border-bottom: 1px solid var(--line);
-      background: rgba(255,255,255,.8);
-    }
-    .brand { display: flex; align-items: center; gap: 12px; font-weight: 700; letter-spacing: .04em; }
-    .mark { width: 36px; height: 36px; display: grid; place-items: center; color: white; background: var(--green); border-radius: 9px; }
-    .brand small { display: block; color: var(--muted); font-size: 11px; font-weight: 500; letter-spacing: 0; }
-    .local { color: var(--green-dark); font-size: 12px; }
-    main { width: min(1320px, 100%); margin: 0 auto; padding: 30px clamp(16px, 4vw, 56px) 56px; }
-    .intro { margin-bottom: 22px; display: flex; align-items: end; justify-content: space-between; gap: 20px; }
-    h1 { margin: 0; font: 600 28px/1.12 Georgia, serif; }
-    .intro p { margin: 8px 0 0; color: var(--muted); }
-    .workspace { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(300px, .8fr); gap: 22px; align-items: start; }
-    .editor, .preview-panel { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
-    .editor { padding: clamp(18px, 3vw, 30px); }
-    .preview-panel { padding: 20px; position: sticky; top: 18px; }
-    .section-title { margin: 0 0 14px; font-size: 13px; font-weight: 700; }
-    .section-title span { color: var(--muted); font-weight: 500; }
-    .form-section + .form-section { margin-top: 24px; padding-top: 22px; border-top: 1px solid var(--line); }
-    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px 14px; }
+    body { margin: 0; color: var(--ink); background: var(--paper); font: 14px/1.5 "Segoe UI", sans-serif; transition: background .2s, color .2s; }
+    button, input, textarea, select { font: inherit; }
+    button { cursor: pointer; }
+    .topbar { min-height: 68px; padding: 10px clamp(14px, 2.4vw, 38px); display: flex; gap: 20px; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line); background: var(--panel); }
+    .brand { display: flex; gap: 11px; align-items: center; font-weight: 760; letter-spacing: .045em; }
+    .mark { width: 38px; height: 38px; display: grid; place-items: center; color: #fff; background: var(--accent); border-radius: 11px; font-size: 19px; }
+    .brand small { display: block; color: var(--muted); font-size: 10px; font-weight: 600; letter-spacing: .12em; }
+    .top-actions, .toolbar, .button-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .top-actions { justify-content: end; }
+    .status { display: inline-flex; gap: 7px; align-items: center; margin-right: 5px; color: var(--muted); font-size: 12px; }
+    .status-dot { width: 8px; height: 8px; border-radius: 50%; background: #d29d3e; }
+    .status-dot.ready { background: #49a878; }
+    .btn { min-height: 36px; padding: 0 12px; border: 1px solid var(--line); border-radius: 8px; color: var(--ink); background: var(--panel); font-weight: 650; transition: transform .15s, border-color .15s, background .15s; }
+    .btn:hover { border-color: var(--accent); transform: translateY(-1px); }
+    .btn.primary { color: #fff; background: var(--accent); border-color: var(--accent); }
+    .btn.primary:hover { background: var(--accent-strong); }
+    .btn.subtle { background: var(--panel-soft); }
+    .btn.danger { color: var(--danger); }
+    .btn.small { min-height: 30px; padding: 0 9px; font-size: 12px; }
+    .icon-btn { width: 36px; padding: 0; font-size: 16px; }
+    main { width: min(2400px, 100%); margin: 0 auto; padding: 22px clamp(12px, 1.8vw, 30px) 36px; }
+    .intro { display: flex; justify-content: space-between; align-items: end; gap: 18px; margin: 2px 0 18px; }
+    h1 { margin: 0; font: 650 clamp(25px, 2.2vw, 34px)/1.12 Georgia, serif; letter-spacing: -.025em; }
+    .intro p { margin: 7px 0 0; color: var(--muted); }
+    .studio { display: grid; grid-template-columns: minmax(230px, .7fr) minmax(460px, 1.55fr) minmax(440px, 1.35fr); gap: 14px; align-items: start; }
+    .studio[data-layout="two"] { grid-template-columns: minmax(230px, .65fr) minmax(470px, 1fr); }
+    .studio[data-layout="two"] .preview-panel { grid-column: 2; position: static; }
+    .studio[data-layout="focus"] { grid-template-columns: minmax(0, 1fr); }
+    .studio[data-layout="focus"] .tools-panel, .studio[data-layout="focus"] .editor-panel { display: none; }
+    .studio[data-layout="focus"] .preview-panel { position: static; }
+    .panel { min-width: 0; padding: 17px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); box-shadow: var(--shadow); }
+    .tools-panel { position: sticky; top: 12px; }
+    .preview-panel { position: sticky; top: 12px; }
+    .panel-heading { display: flex; justify-content: space-between; gap: 12px; align-items: center; margin-bottom: 13px; }
+    .panel-heading h2 { margin: 0; font-size: 14px; letter-spacing: .01em; }
+    .eyebrow { color: var(--muted); font-size: 10px; font-weight: 750; letter-spacing: .11em; text-transform: uppercase; }
+    .section { padding: 15px 0; border-top: 1px solid var(--line); }
+    .section:first-of-type { border-top: 0; padding-top: 0; }
+    .section-title { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin: 0 0 10px; font-size: 12px; font-weight: 750; }
+    .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: calc(11px * var(--density)) 12px; }
     .field { min-width: 0; }
     .wide { grid-column: 1 / -1; }
-    label { display: block; margin-bottom: 6px; color: #38504a; font-size: 12px; font-weight: 650; }
-    input, textarea, select {
-      width: 100%; min-height: 40px; padding: 9px 11px; border: 1px solid #cbd8ce; border-radius: 5px;
-      color: var(--ink); background: #fff; font: inherit; outline: none;
+    label { display: block; margin-bottom: 5px; color: var(--muted); font-size: 11px; font-weight: 700; }
+    input, textarea, select { width: 100%; min-height: 37px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 7px; color: var(--ink); background: var(--panel-soft); outline: none; }
+    textarea { min-height: 92px; resize: vertical; }
+    input:focus, textarea:focus, select:focus, button:focus-visible { border-color: var(--accent); outline: 2px solid color-mix(in srgb, var(--accent) 25%, transparent); outline-offset: 1px; }
+    input[type="checkbox"] { width: 16px; min-height: 16px; accent-color: var(--accent); }
+    input[type="color"] { width: 44px; min-height: 36px; padding: 3px; cursor: pointer; }
+    .hint, .counter { margin: 4px 0 0; color: var(--muted); font-size: 10px; }
+    .counter { text-align: right; }
+    .counter.over { color: var(--danger); font-weight: 700; }
+    .toolbar { justify-content: space-between; margin-bottom: 13px; }
+    .embed-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 14px; }
+    .embed-tab { display: inline-flex; gap: 5px; align-items: center; min-height: 32px; padding: 0 10px; border: 1px solid var(--line); border-radius: 7px; background: var(--panel-soft); color: var(--muted); cursor: pointer; font-size: 12px; }
+    .embed-tab.active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-strong); font-weight: 700; }
+    .fields-list { display: grid; gap: 9px; }
+    .field-card { padding: 11px; border: 1px solid var(--line); border-radius: 9px; background: var(--panel-soft); }
+    .field-card.dragging { opacity: .5; }
+    .field-card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; color: var(--muted); font-size: 11px; font-weight: 700; }
+    .field-controls { display: flex; gap: 5px; }
+    .field-card .form-grid { grid-template-columns: 1fr 1.4fr; }
+    .emoji-field { position: relative; }
+    .emoji-field input, .emoji-field textarea { padding-right: 42px; }
+    .emoji-trigger { position: absolute; right: 4px; top: 25px; width: 32px; height: 31px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: var(--muted); font-size: 17px; }
+    .emoji-trigger:hover { color: var(--accent); background: var(--accent-soft); }
+    .message-preview { overflow: hidden; border: 1px solid var(--line); border-radius: 11px; background: #f2f3f5; color: #2e3338; }
+    .message-preview.discord-dark { border-color: #111820; background: #313338; color: #dbdee1; }
+    .message-top { display: flex; align-items: center; gap: 10px; padding: 14px 15px 8px; }
+    .bot-avatar { width: 38px; height: 38px; flex: 0 0 38px; display: grid; place-items: center; overflow: hidden; border-radius: 50%; background: #5865f2; color: white; font-weight: 800; }
+    .bot-avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .bot-name { font-weight: 700; font-size: 14px; }
+    .bot-badge { margin-left: 5px; padding: 1px 5px; border-radius: 4px; background: #5865f2; color: white; font-size: 9px; font-weight: 800; }
+    .message-time { margin-left: 6px; color: #747f8d; font-size: 10px; }
+    .message-content { padding: 2px 16px 8px 63px; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .discord-embed { margin: 0 15px 13px 63px; padding: 12px 14px; border-left: 4px solid #176b55; border-radius: 4px; background: #fff; color: #2e3338; max-width: 100%; }
+    .discord-dark .discord-embed { background: #2b2d31; color: #dbdee1; }
+    .embed-author { display: flex; align-items: center; gap: 7px; margin-bottom: 8px; font-size: 11px; font-weight: 650; }
+    .embed-author img { width: 20px; height: 20px; object-fit: cover; border-radius: 50%; }
+    .embed-title { margin: 0 0 6px; color: #176b9a; font-size: 15px; font-weight: 750; overflow-wrap: anywhere; }
+    .embed-title a { color: inherit; text-decoration: none; }
+    .embed-title a:hover { text-decoration: underline; }
+    .discord-dark .embed-title { color: #00a8fc; }
+    .embed-description { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .embed-body { display: flex; gap: 14px; align-items: start; }
+    .embed-copy { flex: 1; min-width: 0; }
+    .embed-thumb { width: clamp(58px, 8vw, 92px); max-height: 100px; object-fit: cover; border-radius: 4px; }
+    .preview-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
+    .preview-buttons { display: flex; flex-wrap: wrap; gap: 7px; padding: 0 15px 13px 63px; }
+    .preview-buttons a { display: inline-block; padding: 6px 12px; border: 1px solid #c5c7cb; border-radius: 4px; color: #176b9a; background: #e3e5e8; font-size: 11px; text-decoration: none; }
+    .discord-dark .preview-buttons a { border-color: #4a4d54; color: #00a8fc; background: #383a40; }
+    .preview-field { min-width: 0; }
+    .preview-field.full { grid-column: 1 / -1; }
+    .preview-field strong { display: block; margin-bottom: 3px; font-size: 11px; }
+    .preview-field span { display: block; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 11px; }
+    .embed-image { display: block; max-width: 100%; max-height: 300px; margin-top: 12px; border-radius: 4px; object-fit: contain; }
+    .embed-footer { display: flex; align-items: center; gap: 6px; margin-top: 12px; color: #69737d; font-size: 10px; }
+    .embed-footer img { width: 18px; height: 18px; object-fit: cover; border-radius: 50%; }
+    .preview-warning { margin: 10px 0 0; color: var(--muted); font-size: 10px; }
+    .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 8px; }
+    .gallery-item { min-width: 0; padding: 7px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel-soft); }
+    .gallery-item img { width: 100%; height: 76px; object-fit: cover; border-radius: 5px; background: var(--paper); }
+    .gallery-item img { cursor: zoom-in; }
+    .image-error { padding: 18px; border: 1px dashed var(--danger); color: var(--danger); background: var(--panel-soft); }
+    .gallery-item strong, .gallery-item small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .gallery-item strong { margin-top: 4px; font-size: 10px; }
+    .gallery-item small { color: var(--muted); font-size: 9px; }
+    .empty { color: var(--muted); font-size: 12px; text-align: center; padding: 16px 8px; }
+    .result { min-height: 20px; color: var(--muted); font-size: 12px; }
+    .result.error { color: var(--danger); }
+    .emoji-dialog, .settings-dialog, .preview-dialog, .history-dialog, .templates-dialog { width: min(860px, calc(100vw - 24px)); max-height: min(84vh, 820px); padding: 0; border: 1px solid var(--line); border-radius: 14px; color: var(--ink); background: var(--panel); box-shadow: var(--shadow); }
+    .history-dialog, .templates-dialog { width: min(1040px, calc(100vw - 24px)); }
+    dialog::backdrop { background: #0c1511a8; backdrop-filter: blur(3px); }
+    .dialog-inner { padding: 18px; }
+    .dialog-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; }
+    .dialog-head h2 { margin: 0; font-size: 17px; }
+    .emoji-tabs { display: flex; gap: 6px; overflow-x: auto; margin: 10px 0; }
+    .emoji-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 7px; max-height: 48vh; overflow: auto; padding: 2px; }
+    .emoji-item { min-height: 75px; padding: 7px 4px; display: grid; justify-items: center; align-content: center; gap: 3px; border: 1px solid var(--line); border-radius: 8px; color: var(--ink); background: var(--panel-soft); }
+    .emoji-item:hover { border-color: var(--accent); background: var(--accent-soft); }
+    .emoji-item img { width: var(--emoji-size); height: var(--emoji-size); object-fit: contain; }
+    .emoji-item .unicode { font-size: calc(var(--emoji-size) - 6px); line-height: 1; }
+    .emoji-item small { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); font-size: 9px; }
+    .settings-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .setting-card { padding: 12px; border: 1px solid var(--line); border-radius: 9px; background: var(--panel-soft); }
+    .setting-card h3 { margin: 0 0 9px; font-size: 12px; }
+    .record-list, .template-list { display: grid; gap: 9px; max-height: 65vh; overflow-y: auto; }
+    .record-card, .template-card { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 9px; background: var(--panel-soft); }
+    .record-meta, .template-meta { min-width: 0; }
+    .record-meta strong, .template-meta strong { display: block; overflow-wrap: anywhere; }
+    .record-meta small, .template-meta small { display: block; margin-top: 3px; color: var(--muted); font-size: 11px; overflow-wrap: anywhere; }
+    .record-actions { display: flex; flex-wrap: wrap; justify-content: end; gap: 6px; }
+    .id-code { padding: 2px 5px; border-radius: 4px; background: var(--paper); font: 11px ui-monospace, monospace; overflow-wrap: anywhere; }
+    @media (max-width: 620px) { .record-card, .template-card { align-items: start; flex-direction: column; } .record-actions { justify-content: start; } }
+    .checkline { display: flex; align-items: center; gap: 8px; margin: 7px 0; font-size: 12px; }
+    .checkline input { width: 16px; }
+    .mobile-nav { display: none; }
+    .hidden { display: none !important; }
+    @media (max-width: 1250px) { .studio { grid-template-columns: minmax(210px, .65fr) minmax(430px, 1.35fr); } .preview-panel { position: static; grid-column: 2; } .tools-panel { position: static; grid-row: span 2; } }
+    @media (max-width: 800px) {
+      main { padding: 15px 10px 28px; }
+      .topbar { align-items: start; flex-direction: column; }
+      .top-actions { justify-content: start; }
+      .intro { align-items: start; flex-direction: column; }
+      .studio, .studio[data-layout="two"], .studio[data-layout="focus"] { display: block; }
+      .studio > .panel { margin-bottom: 10px; }
+      .studio[data-mobile-view="editor"] .tools-panel, .studio[data-mobile-view="editor"] .preview-panel { display: none; }
+      .studio[data-mobile-view="tools"] .editor-panel, .studio[data-mobile-view="tools"] .preview-panel { display: none; }
+      .studio[data-mobile-view="preview"] .tools-panel, .studio[data-mobile-view="preview"] .editor-panel { display: none; }
+      .mobile-nav { display: flex; position: sticky; z-index: 4; bottom: 8px; justify-content: center; margin: 8px 0 14px; padding: 5px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); box-shadow: var(--shadow); }
+      .mobile-nav .btn { flex: 1; border: 0; }
+      .tools-panel, .preview-panel { position: static; }
     }
-    textarea { min-height: 88px; resize: vertical; }
-    input:focus, textarea:focus, select:focus { border-color: var(--green); box-shadow: 0 0 0 3px #176b5519; }
-    input[type="color"] { width: 50px; min-height: 40px; padding: 4px; cursor: pointer; }
-    .color-row { display: flex; gap: 10px; align-items: center; }
-    .hint { margin: 5px 0 0; color: var(--muted); font-size: 11px; }
-    .check { display: flex; align-items: center; gap: 9px; min-height: 40px; }
-    .check input { width: 16px; min-height: 16px; accent-color: var(--green); }
-    .check label { margin: 0; }
-    .actions { margin-top: 22px; display: flex; align-items: center; gap: 14px; }
-    button { min-height: 42px; padding: 0 18px; border: 0; border-radius: 5px; color: #fff; background: var(--green); font: 650 13px "Segoe UI", sans-serif; cursor: pointer; }
-    button:hover { background: var(--green-dark); }
-    button:disabled { opacity: .6; cursor: wait; }
-    #result { color: var(--muted); font-size: 12px; }
-    #result.error { color: var(--error); }
-    .discord-label { margin: 0 0 13px; color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
-    .embed-preview { min-height: 180px; padding: 15px 16px; border-left: 4px solid var(--gold); border-radius: 3px; background: #f7f9f6; }
-    .preview-author { margin-bottom: 10px; color: var(--muted); font-size: 12px; }
-    .preview-title { margin: 0 0 7px; color: #176b9a; font-size: 17px; font-weight: 700; overflow-wrap: anywhere; }
-    .preview-description { margin: 0; color: #344843; white-space: pre-wrap; overflow-wrap: anywhere; }
-    .preview-fields { margin-top: 15px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-    .preview-field strong { display: block; margin-bottom: 3px; font-size: 12px; }
-    .preview-field span { display: block; color: #465b55; font-size: 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
-    .preview-thumbnail { width: 64px; height: 64px; border-radius: 4px; object-fit: cover; }
-    .preview-image { display: block; width: 100%; max-height: 280px; margin-top: 14px; border-radius: 4px; object-fit: contain; }
-    .preview-footer { margin-top: 18px; padding-top: 12px; border-top: 1px solid var(--line); color: var(--muted); font-size: 11px; }
-    .preview-buttons { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 7px; }
-    .preview-button { padding: 6px 10px; border: 1px solid #c8d7d0; border-radius: 4px; color: var(--green-dark); background: white; font-size: 11px; }
-    @media (max-width: 820px) { .workspace { grid-template-columns: 1fr; } .preview-panel { position: static; } }
-    @media (max-width: 520px) { .grid { grid-template-columns: 1fr; } .wide { grid-column: auto; } .intro { align-items: start; flex-direction: column; } .local { display: none; } }
+    @media (max-width: 520px) { .form-grid, .settings-list, .field-card .form-grid { grid-template-columns: 1fr; } .wide { grid-column: auto; } .message-content { padding-left: 15px; } .discord-embed { margin-left: 15px; } .embed-body { display: block; } .embed-thumb { float: right; margin: 0 0 8px 8px; } }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; } }
   </style>
 </head>
 <body>
-  <header>
-    <div class="brand"><div class="mark">L</div><div>LDT <small>OUTILS DU SERVEUR</small></div></div>
-    <div class="local">● Panneau local · non accessible depuis Internet</div>
+  <header class="topbar">
+    <div class="brand"><div class="mark">L</div><div>LDT <small>EMBED STUDIO</small></div></div>
+    <div class="top-actions">
+      <span class="status"><i id="connection-dot" class="status-dot"></i><span id="connection-label">Connexion au bot…</span></span>
+      <button class="btn small" id="undo" type="button" title="Ctrl+Z">↶ Annuler</button>
+      <button class="btn small" id="redo" type="button" title="Ctrl+Y">↷ Rétablir</button>
+      <button class="btn small" id="export" type="button">Exporter JSON</button>
+      <button class="btn small" id="import" type="button">Importer</button>
+      <button class="btn small" id="history-open" type="button">Historique &amp; IDs</button>
+      <button class="btn small" id="settings-open" type="button">⚙ Paramètres</button>
+      <button class="btn primary" id="send-top" type="button">Envoyer ↗</button>
+      <input id="import-file" class="hidden" type="file" accept="application/json,.json">
+    </div>
   </header>
   <main>
     <div class="intro">
-      <div><h1>Créer un embed</h1><p>Composez votre message puis envoyez-le dans un salon du serveur.</p></div>
+      <div><h1>Studio de création Discord</h1><p>Un espace de travail large avec aperçu live, modèles réutilisables et limites Discord contrôlées avant envoi.</p></div>
+      <div class="toolbar">
+        <select id="template-select" aria-label="Choisir un modèle"></select>
+        <button class="btn small" id="apply-template" type="button">Utiliser</button>
+        <button class="btn small" id="templates-open" type="button">Modèles d’annonce</button>
+        <button class="btn small" id="save-template" type="button">☆ Enregistrer comme modèle</button>
+        <button class="btn small" id="layout-toggle" type="button">Vue 2 colonnes</button>
+      </div>
     </div>
-    <div class="workspace">
-      <form id="embed-form" class="editor">
-        <section class="form-section">
-          <h2 class="section-title">Destination</h2>
-          <div class="grid">
-            <div class="field wide"><label for="channel">Salon Discord</label><select id="channel" required><option value="">Chargement des salons…</option></select></div>
+    <nav class="mobile-nav" aria-label="Navigation du studio">
+      <button class="btn" data-mobile="tools" type="button">Outils</button>
+      <button class="btn" data-mobile="editor" type="button">Éditeur</button>
+      <button class="btn" data-mobile="preview" type="button">Aperçu</button>
+    </nav>
+    <div id="studio" class="studio" data-layout="three" data-mobile-view="editor">
+      <aside class="panel tools-panel">
+        <div class="panel-heading"><h2>Outils &amp; contenu</h2><span class="eyebrow">Studio</span></div>
+        <section class="section">
+          <h3 class="section-title">Destination Discord</h3>
+          <label for="channel">Salon de publication</label>
+          <select id="channel" required><option value="">Chargement des salons…</option></select>
+          <p class="hint">La liste vient du bot connecté; l’envoi reste côté serveur.</p>
+        </section>
+        <section class="section">
+          <h3 class="section-title">Message au-dessus des embeds <span id="content-count" class="counter">0 / 2 000</span></h3>
+          <div class="emoji-field">
+            <label for="message-content">Contenu Discord</label>
+            <textarea id="message-content" maxlength="2000" placeholder="Texte, annonce, liens…"></textarea>
+            <button type="button" class="emoji-trigger" data-emoji-target="message-content" aria-label="Insérer un emoji">☻</button>
           </div>
-        </section>
-        <section class="form-section">
-          <h2 class="section-title">Contenu <span>· au moins un élément visible</span></h2>
-          <div class="grid">
-            <div class="field wide"><label for="title">Titre</label><input id="title" maxlength="256" placeholder="Titre de l’embed"></div>
-            <div class="field wide"><label for="description">Description</label><textarea id="description" maxlength="4096" placeholder="Votre texte…"></textarea></div>
-            <div class="field"><label for="color">Couleur</label><div class="color-row"><input id="color" type="color" value="#176b55"></div></div>
-            <div class="field"><label for="url">Lien du titre</label><input id="url" type="url" placeholder="https://…"></div>
-            <div class="field"><label for="author">Auteur</label><input id="author" maxlength="256" placeholder="Nom de l’auteur"></div>
-            <div class="field"><label for="authorIcon">Icône auteur</label><input id="authorIcon" type="url" placeholder="https://…"></div>
-            <div class="field"><label for="footer">Footer</label><input id="footer" maxlength="2048" placeholder="Texte du footer"></div>
-            <div class="field"><label for="footerIcon">Icône footer</label><input id="footerIcon" type="url" placeholder="https://…"></div>
-            <div class="field"><label for="image">Image principale</label><input id="image" type="url" placeholder="https://…"></div>
-            <div class="field"><label for="thumbnail">Thumbnail</label><input id="thumbnail" type="url" placeholder="https://…"></div>
-            <div class="field check"><input id="timestamp" type="checkbox"><label for="timestamp">Ajouter l’heure actuelle</label></div>
+          <div class="form-grid" style="margin-top:10px">
+            <div class="field"><label for="user-id">Mentionner un utilisateur (ID)</label><input id="user-id" inputmode="numeric" placeholder="ID Discord"></div>
+            <div class="field"><label for="role-id">Mentionner un rôle (ID)</label><input id="role-id" inputmode="numeric" placeholder="ID Discord"></div>
           </div>
+          <p class="hint">Les mentions sont limitées aux IDs choisis; @everyone et les mentions imprévues restent désactivés.</p>
         </section>
-        <section class="form-section">
-          <h2 class="section-title">Champs et mentions</h2>
-          <div class="grid">
-            <div class="field wide"><label for="fields">Champs personnalisés</label><textarea id="fields" placeholder="Nom | Valeur | oui&#10;Autre | Valeur | non"></textarea><p class="hint">Un champ par ligne. « oui » ou « true » rend le champ inline.</p></div>
-            <div class="field"><label for="userId">ID utilisateur à mentionner</label><input id="userId" inputmode="numeric" placeholder="ID Discord (optionnel)"></div>
-            <div class="field"><label for="roleId">ID de rôle à mentionner</label><input id="roleId" inputmode="numeric" placeholder="ID Discord (optionnel)"></div>
+        <section class="section">
+          <div class="panel-heading"><h3 class="section-title" style="margin:0">Galerie d’images</h3><button class="btn small" id="add-image" type="button">＋ Importer</button></div>
+          <input id="image-file" class="hidden" type="file" accept="image/png,image/jpeg,image/gif,image/webp">
+          <label for="image-target">Emplacement de l’image importée</label>
+          <select id="image-target"><option value="image">Image principale</option><option value="thumbnail">Miniature</option></select>
+          <div id="gallery" class="gallery" style="margin-top:10px"></div>
+          <p class="hint">Import local PNG/JPEG/GIF/WebP jusqu’à 1 Mo par fichier et 3 Mo au total (brouillon navigateur), ou collez une URL.</p>
+        </section>
+        <section class="section">
+          <h3 class="section-title">Actions rapides</h3>
+          <div class="button-row">
+            <button class="btn small" id="copy-json" type="button">Copier JSON</button>
+            <button class="btn small" id="copy-content" type="button">Copier contenu</button>
+            <button class="btn small danger" id="reset" type="button">Nouveau brouillon</button>
           </div>
+          <p id="result" class="result" role="status" aria-live="polite"></p>
         </section>
-        <section class="form-section">
-          <h2 class="section-title">Boutons URL <span>· jusqu’à 5</span></h2>
-          <div class="field"><label for="buttons">Un bouton par ligne : Texte | URL</label><textarea id="buttons" placeholder="Documentation | https://exemple.com&#10;Support | https://exemple.com/aide"></textarea></div>
-        </section>
-        <div class="actions"><button id="submit" type="submit">Envoyer l’embed</button><span id="result" role="status"></span></div>
-      </form>
-      <aside class="preview-panel">
-        <p class="discord-label">Aperçu</p>
-        <div id="preview" class="embed-preview">
-          <div style="display:flex;justify-content:space-between;gap:12px;align-items:start"><div id="preview-author" class="preview-author"></div><img id="preview-thumbnail" class="preview-thumbnail" alt="" hidden></div>
-          <h3 id="preview-title" class="preview-title">Titre de l’embed</h3>
-          <p id="preview-description" class="preview-description">La description apparaîtra ici.</p>
-          <div id="preview-fields" class="preview-fields"></div>
-          <img id="preview-image" class="preview-image" alt="" hidden>
-          <div id="preview-footer" class="preview-footer"></div>
+      </aside>
+      <section class="panel editor-panel">
+        <div class="panel-heading">
+          <div><h2>Éditeur d’embeds</h2><span class="hint">Édition structurée · sauvegarde automatique du brouillon</span></div>
+          <button class="btn small" id="add-embed" type="button">＋ Ajouter un embed</button>
+        </div>
+        <div id="embed-tabs" class="embed-tabs" role="tablist"></div>
+        <form id="embed-form" novalidate>
+          <div id="embed-editor"></div>
+          <section class="section">
+            <h3 class="section-title">Boutons URL <span id="button-count" class="counter">0 / 5</span></h3>
+            <div id="buttons-list" class="fields-list"></div>
+            <button class="btn small" id="add-button" type="button" style="margin-top:8px">＋ Ajouter un bouton</button>
+          </section>
+          <div class="button-row" style="justify-content:space-between;margin-top:12px">
+            <span id="validation" class="result" aria-live="polite"></span>
+            <div class="button-row"><button class="btn small hidden" id="cancel-edit" type="button">Quitter la modification</button><button class="btn primary" id="submit" type="submit">Envoyer dans Discord ↗</button></div>
+          </div>
+        </form>
+      </section>
+      <aside class="panel preview-panel">
+        <div class="panel-heading">
+          <div><h2>Aperçu du message</h2><span class="hint">Simulation · largeur adaptée au studio</span></div>
+          <div class="button-row">
+            <button class="btn small" id="discord-theme" type="button">Thème Discord : sombre</button>
+            <button class="btn small icon-btn" id="preview-expand" type="button" title="Agrandir l’aperçu">⛶</button>
+          </div>
+        </div>
+        <div id="message-preview" class="message-preview discord-dark">
+          <div class="message-top">
+            <div id="bot-avatar" class="bot-avatar">L</div>
+            <div><span id="bot-name" class="bot-name">Bot Discord</span><span class="bot-badge">BOT</span><span class="message-time">Aujourd’hui à maintenant</span></div>
+          </div>
+          <div id="preview-content" class="message-content"></div>
+          <div id="preview-embeds"></div>
           <div id="preview-buttons" class="preview-buttons"></div>
         </div>
+        <p class="preview-warning">La simulation ne fixe pas la largeur du message réel. Les aperçus de liens et certaines images peuvent varier selon Discord.</p>
       </aside>
     </div>
   </main>
+  <dialog id="emoji-dialog" class="emoji-dialog">
+    <div class="dialog-inner">
+      <div class="dialog-head"><div><h2>Insérer un emoji</h2><span id="emoji-source" class="hint">Catalogue Discord du bot</span></div><button class="btn icon-btn" data-close="emoji-dialog" type="button" aria-label="Fermer">×</button></div>
+      <input id="emoji-search" type="search" placeholder="Rechercher un emoji…">
+      <p class="hint">Cliquez pour insérer au curseur · clic droit pour ajouter ou retirer des favoris.</p>
+      <div id="emoji-tabs" class="emoji-tabs"></div>
+      <div id="emoji-grid" class="emoji-grid"></div>
+    </div>
+  </dialog>
+  <dialog id="settings-dialog" class="settings-dialog">
+    <div class="dialog-inner">
+      <div class="dialog-head"><div><h2>Paramètres du studio</h2><span class="hint">Préférences stockées dans ce navigateur, sans secrets.</span></div><button class="btn icon-btn" data-close="settings-dialog" type="button" aria-label="Fermer">×</button></div>
+      <div class="settings-list">
+        <section class="setting-card"><h3>Apparence</h3>
+          <label for="setting-theme">Thème du panneau</label><select id="setting-theme"><option value="system">Automatique</option><option value="light">Clair</option><option value="dark">Sombre</option></select>
+          <label for="setting-accent" style="margin-top:9px">Couleur d’accent</label><input id="setting-accent" type="color" value="#176b55">
+          <label for="setting-density" style="margin-top:9px">Densité</label><select id="setting-density"><option value="compact">Compacte</option><option value="comfortable">Confortable</option><option value="spacious">Spacieuse</option></select>
+        </section>
+        <section class="setting-card"><h3>Éditeur &amp; aperçu</h3>
+          <label for="setting-layout">Disposition</label><select id="setting-layout"><option value="three">Trois colonnes</option><option value="two">Deux colonnes</option><option value="focus">Concentration (aperçu)</option></select>
+          <label class="checkline"><input id="setting-autosave" type="checkbox"> Enregistrer le brouillon automatiquement</label>
+          <label class="checkline"><input id="setting-confirm" type="checkbox"> Confirmer avant chaque envoi</label>
+        </section>
+        <section class="setting-card"><h3>Émojis</h3>
+          <label for="setting-emoji-size">Taille dans le sélecteur</label><select id="setting-emoji-size"><option value="small">Petite</option><option value="normal">Normale</option><option value="large">Grande</option></select>
+          <p class="hint">Favoris et récents sont conservés dans le navigateur. Les émojis serveur proviennent de l’API privée du panneau.</p>
+        </section>
+        <section class="setting-card"><h3>Données</h3>
+          <button id="export-settings" class="btn small" type="button">Exporter les préférences</button>
+          <button id="reset-settings" class="btn small" type="button">Réinitialiser l’apparence</button>
+          <p class="hint">Le panneau n’enregistre aucun token ni secret côté navigateur.</p>
+        </section>
+      </div>
+    </div>
+  </dialog>
+  <dialog id="preview-dialog" class="preview-dialog">
+    <div class="dialog-inner"><div class="dialog-head"><h2>Aperçu agrandi</h2><button class="btn icon-btn" data-close="preview-dialog" type="button" aria-label="Fermer">×</button></div><div id="large-preview"></div></div>
+  </dialog>
+  <dialog id="history-dialog" class="history-dialog">
+    <div class="dialog-inner">
+      <div class="dialog-head"><div><h2>Messages envoyés</h2><span class="hint">Historique enregistré par le serveur · jusqu’à 200 envois</span></div><button class="btn icon-btn" data-close="history-dialog" type="button" aria-label="Fermer">×</button></div>
+      <div class="toolbar"><input id="history-search" type="search" placeholder="Rechercher par salon, contenu ou ID…" aria-label="Rechercher dans l’historique"><button class="btn small" id="history-refresh" type="button">Actualiser</button></div>
+      <div id="history-list" class="record-list"></div>
+    </div>
+  </dialog>
+  <dialog id="templates-dialog" class="templates-dialog">
+    <div class="dialog-inner">
+      <div class="dialog-head"><div><h2>Modèles d’annonce</h2><span class="hint">Créez un modèle depuis l’éditeur, chargez-le pour modifier son contenu ou gérez vos modèles personnalisés.</span></div><button class="btn icon-btn" data-close="templates-dialog" type="button" aria-label="Fermer">×</button></div>
+      <div class="toolbar"><input id="template-search" type="search" placeholder="Rechercher par nom, catégorie ou contenu…" aria-label="Rechercher un modèle"><button class="btn primary" id="template-create" type="button">Créer depuis l’éditeur</button></div>
+      <div id="template-list" class="template-list"></div>
+    </div>
+  </dialog>
   <script>
-    const form = document.querySelector('#embed-form');
-    const result = document.querySelector('#result');
-    const channelSelect = document.querySelector('#channel');
-    const fieldValue = id => document.querySelector(`#${id}`).value.trim();
-
-    async function api(path, options = {}) {
-      const response = await fetch(path, {
-        ...options,
-        credentials: 'same-origin',
-        headers: { ...(options.headers || {}) }
+    (() => {
+      'use strict';
+      const STORAGE_KEY = 'ldt-embed-studio-v2';
+      const PREF_KEY = 'ldt-embed-studio-preferences-v1';
+      const EMOJI_KEY = 'ldt-embed-studio-emojis-v1';
+      const unicodeGroups = [
+        { name: 'Visages', items: ['😀','😃','😄','😁','😆','😅','😂','🙂','😉','😍','🥳','😎','🤔','🥹','😭','😡','🤖','👋'] },
+        { name: 'Personnes', items: ['👤','👥','🙋','🙌','👏','🤝','💪','🧑‍💻','👨‍👩‍👧‍👦','🫶'] },
+        { name: 'Nature', items: ['🌱','🌿','🍀','🌳','🌍','🌙','☀️','⭐','🔥','🌈','❄️','🐈','🐕'] },
+        { name: 'Objets', items: ['📣','📌','📦','📖','🧭','🔧','🛠️','💡','🎁','📷','💻','📱'] },
+        { name: 'Nourriture', items: ['🍎','🍕','🍔','🍟','🍰','☕','🥤','🍪'] },
+        { name: 'Symboles', items: ['✅','❌','⚠️','❗','❓','💬','💚','❤️','🔔','🔗','♻️','🎉'] },
+        { name: 'Flèches', items: ['⬆️','⬇️','⬅️','➡️','↗️','↘️','🔄','➜'] },
+        { name: 'Jeux vidéo', items: ['🎮','🕹️','👾','🎲','🏆','🧱','⛏️','🗡️'] }
+      ];
+      const presets = [
+        { name: 'Annonce officielle LDT', category: 'Annonce', embed: { title: '📣 Annonce officielle', description: 'Bonjour à tous !\n\nVotre annonce ici…', color: '#176b55', author: 'LDT+', footer: 'LDT+ • Annonce', timestamp: true, fields: [] } },
+        { name: 'Mise à jour de modpack', category: 'Mise à jour', embed: { title: '🚀 Mise à jour disponible', description: 'Découvrez les nouveautés de cette version.', color: '#5865f2', author: 'LDT+ • Modpacks', footer: 'Mise à jour', timestamp: true, fields: [{ name: 'Version', value: '1.0.0', inline: true }, { name: 'Téléchargement', value: '[Installer](https://exemple.com)', inline: true }] } },
+        { name: 'Changelog', category: 'Projet', embed: { title: '📝 Notes de version', description: 'Les nouveautés et corrections de cette version.', color: '#d9a441', author: 'LDT+ • Changelog', footer: 'Merci pour vos retours', timestamp: true, fields: [{ name: '✨ Ajouts', value: 'Nouvelle fonctionnalité', inline: false }, { name: '🛠️ Corrections', value: 'Correction de bugs', inline: false }] } },
+        { name: 'Partenariat', category: 'Communauté', embed: { title: '🤝 Nouveau partenariat', description: 'Nous sommes heureux de vous présenter notre partenaire.', color: '#7b5bd6', author: 'LDT+ • Partenariat', footer: 'Découvrez notre partenaire', timestamp: false, fields: [{ name: 'À découvrir', value: 'Présentez ici le partenaire et ses avantages.', inline: false }] } },
+        { name: 'Maintenance', category: 'Service', embed: { title: '🛠️ Maintenance planifiée', description: 'Un service sera temporairement indisponible.', color: '#d9a441', author: 'LDT+ • Information', footer: 'Merci de votre compréhension', timestamp: true, fields: [{ name: 'Début', value: 'À préciser', inline: true }, { name: 'Durée estimée', value: 'À préciser', inline: true }] } },
+        { name: 'Événement communautaire', category: 'Communauté', embed: { title: '🎉 Événement communautaire', description: 'Rejoignez-nous pour notre prochain événement !', color: '#198a9b', author: 'LDT+ • Événements', footer: 'On vous attend !', timestamp: true, fields: [{ name: 'Date', value: 'À préciser', inline: true }, { name: 'Lieu', value: 'À préciser', inline: true }] } }
+      ];
+      const defaults = () => ({
+        channelId: '',
+        content: '',
+        userId: '',
+        roleId: '',
+        buttons: [],
+        embeds: [{ title: '', description: '', color: '#176b55', url: '', author: '', authorIcon: '', footer: '', footerIcon: '', image: '', thumbnail: '', timestamp: false, fields: [] }],
+        selected: 0,
+        customTemplates: []
       });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error || 'Erreur du panneau local.');
-      return data;
-    }
-
-    async function loadChannels() {
-      try {
-        const { guilds } = await api('/api/channels');
-        channelSelect.replaceChildren(new Option('Choisir un salon…', ''));
-        for (const guild of guilds) {
-          const group = document.createElement('optgroup');
-          group.label = guild.name;
-          for (const channel of guild.channels) group.append(new Option(`# ${channel.name}`, channel.id));
-          if (group.children.length) channelSelect.append(group);
+      function normalizeEmbed(value) {
+        const source = value && typeof value === 'object' && !Array.isArray(value) ? value : {};
+        const base = defaults().embeds[0];
+        const normalized = { ...base };
+        for (const key of ['title', 'description', 'url', 'author', 'authorIcon', 'footer', 'footerIcon', 'image', 'thumbnail', 'color', 'imageName', 'thumbnailName']) {
+          if (source[key] != null) normalized[key] = String(source[key]);
         }
-        if (!channelSelect.querySelector('option[value]:not([value=""])')) {
-          channelSelect.replaceChildren(new Option('Aucun salon texte disponible', ''));
-        }
-      } catch (error) {
-        channelSelect.replaceChildren(new Option(error.message, ''));
+        normalized.timestamp = Boolean(source.timestamp);
+        normalized.fields = Array.isArray(source.fields) ? source.fields.slice(0, 25).map(field => {
+          const item = field && typeof field === 'object' && !Array.isArray(field) ? field : {};
+          return { name: String(item.name ?? ''), value: String(item.value ?? ''), inline: Boolean(item.inline) };
+        }) : [];
+        return normalized;
       }
-    }
-
-    function parseLines(id) {
-      return fieldValue(id).split(/\r?\n/).map(line => line.trim()).filter(Boolean);
-    }
-
-    function updatePreview() {
-      const color = document.querySelector('#color').value;
-      document.querySelector('#preview').style.borderLeftColor = color;
-      document.querySelector('#preview-title').textContent = fieldValue('title') || 'Titre de l’embed';
-      document.querySelector('#preview-description').textContent = fieldValue('description') || 'La description apparaîtra ici.';
-      document.querySelector('#preview-author').textContent = fieldValue('author');
-      const footer = fieldValue('footer');
-      document.querySelector('#preview-footer').textContent = `${footer}${document.querySelector('#timestamp').checked ? ' · maintenant' : ''}`;
-      for (const [inputId, previewId] of [['image', 'preview-image'], ['thumbnail', 'preview-thumbnail']]) {
-        const image = document.querySelector(`#${previewId}`);
-        const value = fieldValue(inputId);
-        let safeUrl = '';
-        try {
-          const parsedUrl = new URL(value);
-          if (['http:', 'https:'].includes(parsedUrl.protocol)) safeUrl = parsedUrl.toString();
-        } catch { }
-        image.hidden = !safeUrl;
-        if (safeUrl) image.src = safeUrl;
-        else image.removeAttribute('src');
+      function normalizeState(value) {
+        const source = value && typeof value === 'object' && !Array.isArray(value) ? value : {};
+        const normalized = defaults();
+        normalized.channelId = String(source.channelId || '');
+        normalized.content = String(source.content || '');
+        normalized.userId = String(source.userId || '');
+        normalized.roleId = String(source.roleId || '');
+        normalized.buttons = Array.isArray(source.buttons) ? source.buttons.slice(0, 5).map(button => ({
+          label: String(button?.label || ''), url: String(button?.url || '')
+        })) : [];
+        normalized.embeds = Array.isArray(source.embeds) && source.embeds.length
+          ? source.embeds.slice(0, 10).map(normalizeEmbed)
+          : normalized.embeds;
+        normalized.selected = Math.max(0, Math.min(Number(source.selected) || 0, normalized.embeds.length - 1));
+        normalized.customTemplates = Array.isArray(source.customTemplates) ? source.customTemplates
+          .filter(template => template && typeof template.name === 'string')
+          .slice(0, 100)
+          .map(template => ({
+            name: template.name.slice(0, 100),
+            category: String(template.category || 'Annonce').slice(0, 60),
+            embed: normalizeEmbed(template.embed || template.embeds?.[0]),
+            content: String(template.content || ''),
+            buttons: Array.isArray(template.buttons) ? template.buttons.slice(0, 5).map(button => ({ label: String(button?.label || ''), url: String(button?.url || '') })) : []
+          })) : [];
+        return normalized;
       }
-
-      const fields = document.querySelector('#preview-fields');
-      fields.replaceChildren();
-      for (const line of parseLines('fields')) {
-        const [name, ...values] = line.split('|').map(part => part.trim());
-        const value = values.join(' | ').replace(/\s*\|\s*(oui|non|true|false)$/i, '');
-        const item = document.createElement('div');
-        item.className = 'preview-field';
-        const heading = document.createElement('strong');
-        const text = document.createElement('span');
-        heading.textContent = name || 'Champ';
-        text.textContent = value || 'Valeur';
-        item.append(heading, text);
-        fields.append(item);
-      }
-
-      const buttons = document.querySelector('#preview-buttons');
-      buttons.replaceChildren();
-      for (const line of parseLines('buttons').slice(0, 5)) {
-        const [label] = line.split('|');
-        const item = document.createElement('span');
-        item.className = 'preview-button';
-        item.textContent = label.trim();
-        buttons.append(item);
-      }
-    }
-
-    form.addEventListener('input', updatePreview);
-    form.addEventListener('change', updatePreview);
-    form.addEventListener('submit', async event => {
-      event.preventDefault();
-      const submit = document.querySelector('#submit');
-      submit.disabled = true;
-      result.className = '';
-      result.textContent = 'Envoi…';
-      const payload = {
-        channelId: channelSelect.value,
-        title: fieldValue('title'),
-        description: fieldValue('description'),
-        color: document.querySelector('#color').value,
-        url: fieldValue('url'),
-        author: fieldValue('author'),
-        authorIcon: fieldValue('authorIcon'),
-        footer: fieldValue('footer'),
-        footerIcon: fieldValue('footerIcon'),
-        image: fieldValue('image'),
-        thumbnail: fieldValue('thumbnail'),
-        timestamp: document.querySelector('#timestamp').checked,
-        fields: fieldValue('fields'),
-        buttons: fieldValue('buttons'),
-        userId: fieldValue('userId'),
-        roleId: fieldValue('roleId')
+      const defaultPrefs = () => ({ theme: 'system', accent: '#176b55', density: 'comfortable', layout: 'three', autosave: true, confirmSend: true, emojiSize: 'normal' });
+      const readStorage = (key, fallback) => {
+        try { const value = localStorage.getItem(key); return value ? JSON.parse(value) : fallback(); }
+        catch (error) { console.warn('Préférences du studio illisibles :', error); return fallback(); }
       };
-      try {
-        const data = await api('/api/send', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
-        result.textContent = data.message;
-        form.reset();
-        document.querySelector('#color').value = '#176b55';
-        updatePreview();
-      } catch (error) {
-        result.className = 'error';
-        result.textContent = error.message;
-      } finally {
-        submit.disabled = false;
+      let state = normalizeState(readStorage(STORAGE_KEY, defaults));
+      let prefs = Object.assign(defaultPrefs(), readStorage(PREF_KEY, defaultPrefs));
+      const savedEmojiValue = readStorage(EMOJI_KEY, () => ({ favorites: [], recent: [] }));
+      const savedEmojiState = savedEmojiValue && typeof savedEmojiValue === 'object' && !Array.isArray(savedEmojiValue) ? savedEmojiValue : {};
+      let emojiState = {
+        favorites: Array.isArray(savedEmojiState.favorites) ? savedEmojiState.favorites.filter(item => typeof item === 'string').slice(0, 100) : [],
+        recent: Array.isArray(savedEmojiState.recent) ? savedEmojiState.recent.filter(item => typeof item === 'string').slice(0, 40) : []
+      };
+      let emojiCatalog = [];
+      let primaryEmojiGuildId = null;
+      let primaryEmojiGuildName = null;
+      let emojiTab = 'LDT';
+      let emojiTarget = null;
+      let history = [];
+      let future = [];
+      let sentRecords = [];
+      let editingTemplateIndex = null;
+      let activeEditId = null;
+      let lastSnapshotAt = 0;
+      let mobileView = 'editor';
+      const $ = selector => document.querySelector(selector);
+      const form = $('#embed-form');
+      const editorRoot = $('#embed-editor');
+      const channelSelect = $('#channel');
+      const safe = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
+      const currentEmbed = () => state.embeds[Math.min(state.selected, state.embeds.length - 1)];
+      const saveState = (force = false) => {
+        if (!prefs.autosave && !force) return;
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+        catch (error) { setResult(`Brouillon non sauvegardé : ${error.message}`, true); }
+      };
+      const savePrefs = () => { try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (error) { setResult(`Préférences non sauvegardées : ${error.message}`, true); } };
+      const saveEmojiState = () => { try { localStorage.setItem(EMOJI_KEY, JSON.stringify(emojiState)); } catch (error) { console.warn('Impossible de sauvegarder les favoris emoji :', error); } };
+      function setResult(message, error = false) { const result = $('#result'); result.textContent = message; result.classList.toggle('error', error); }
+      function snapshot() {
+        const now = Date.now();
+        if (now - lastSnapshotAt > 500) {
+          history.push(JSON.stringify(state));
+          if (history.length > 40) history.shift();
+          future = [];
+        }
+        lastSnapshotAt = now;
       }
-    });
-
-    updatePreview();
-    loadChannels();
+      function restoreHistory(stack, other) {
+        if (!stack.length) return;
+        other.push(JSON.stringify(state));
+        state = JSON.parse(stack.pop());
+        renderAll();
+      }
+      async function api(path, options = {}) {
+        const response = await fetch(path, { ...options, credentials: 'same-origin', headers: { ...(options.headers || {}) } });
+        let data;
+        try { data = await response.json(); }
+        catch { throw new Error(`Réponse invalide du panneau (HTTP ${response.status}).`); }
+        if (!response.ok) throw new Error(data.error || 'Erreur du panneau.');
+        return data;
+      }
+      function setTheme() {
+        const systemDark = window.matchMedia?.('(prefers-color-scheme: dark)').matches;
+        const theme = prefs.theme === 'system' ? (systemDark ? 'dark' : 'light') : prefs.theme;
+        document.documentElement.dataset.theme = theme;
+        document.documentElement.style.setProperty('--accent', prefs.accent || '#176b55');
+        document.documentElement.style.setProperty('--accent-strong', prefs.accent || '#176b55');
+        document.documentElement.style.setProperty('--density', prefs.density === 'compact' ? '.78' : prefs.density === 'spacious' ? '1.3' : '1');
+        document.documentElement.style.setProperty('--emoji-size', prefs.emojiSize === 'small' ? '24px' : prefs.emojiSize === 'large' ? '42px' : '32px');
+        $('#studio').dataset.layout = prefs.layout;
+        $('#layout-toggle').textContent = prefs.layout === 'three' ? 'Vue 2 colonnes' : prefs.layout === 'two' ? 'Mode concentration' : 'Vue 3 colonnes';
+      }
+      function syncGlobalInputs() {
+        channelSelect.value = state.channelId || '';
+        $('#message-content').value = state.content || '';
+        $('#user-id').value = state.userId || '';
+        $('#role-id').value = state.roleId || '';
+      }
+      function renderEmbedTabs() {
+        const tabs = $('#embed-tabs');
+        tabs.replaceChildren();
+        state.embeds.forEach((embed, index) => {
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.className = `embed-tab${index === state.selected ? ' active' : ''}`;
+          button.setAttribute('role', 'tab');
+          button.setAttribute('aria-selected', String(index === state.selected));
+          button.textContent = `${index + 1}. ${embed.title?.trim() || 'Embed sans titre'}`;
+          button.addEventListener('click', () => { state.selected = index; renderAll(); });
+          tabs.append(button);
+        });
+      }
+      function renderEditor() {
+        const embed = currentEmbed();
+        const textInput = (key, label, max, placeholder = '', type = 'text') => `<div class="field emoji-field ${key === 'title' || key === 'description' ? 'wide' : ''}"><label for="e-${key}">${label} <span class="counter" data-counter="${key}">${(embed[key] || '').length} / ${max}</span></label>${key === 'description' ? `<textarea id="e-${key}" data-embed-key="${key}" maxlength="${max}" placeholder="${placeholder}">${safe(embed[key] || '')}</textarea>` : `<input id="e-${key}" data-embed-key="${key}" type="${type}" maxlength="${max}" value="${safe(embed[key] || '')}" placeholder="${placeholder}">`}${['title', 'description', 'author', 'footer'].includes(key) ? `<button type="button" class="emoji-trigger" data-emoji-target="e-${key}" aria-label="Insérer un emoji">☻</button>` : ''}</div>`;
+        editorRoot.innerHTML = `
+          <section class="section">
+            <h3 class="section-title">Contenu &amp; présentation</h3>
+            <div class="form-grid">
+              ${textInput('title', 'Titre', 256, 'Titre de votre annonce')}
+              ${textInput('description', 'Description', 4096, 'Composez un message riche, avec paragraphes, listes, liens et emojis…')}
+              ${textInput('url', 'URL associée au titre', 2000, 'https://…', 'url')}
+              <div class="field"><label for="e-color">Couleur latérale</label><div class="button-row"><input id="e-color" data-embed-key="color" type="color" value="${safe(embed.color || '#176b55')}"><input data-embed-key="color" aria-label="Code hexadécimal" maxlength="7" value="${safe(embed.color || '#176b55')}"></div></div>
+            </div>
+          </section>
+          <details class="section" open><summary class="section-title">Auteur &amp; pied de page</summary>
+            <div class="form-grid" style="margin-top:12px">
+              ${textInput('author', 'Auteur', 256, 'LDT+')}
+              ${textInput('authorIcon', 'URL icône auteur', 2000, 'https://…', 'url')}
+              ${textInput('footer', 'Pied de page', 2048, 'LDT+ • Annonce')}
+              ${textInput('footerIcon', 'URL icône footer', 2000, 'https://…', 'url')}
+              <label class="checkline wide"><input type="checkbox" data-embed-key="timestamp" ${embed.timestamp ? 'checked' : ''}> Ajouter l’horodatage à l’envoi</label>
+            </div>
+          </details>
+          <details class="section" open><summary class="section-title">Images &amp; pièces jointes</summary>
+            <div class="form-grid" style="margin-top:12px">
+              ${textInput('image', 'Image principale (URL ou import)', 2000, 'https://…', 'url')}
+              ${textInput('thumbnail', 'Miniature (URL ou import)', 2000, 'https://…', 'url')}
+            </div>
+            <p class="hint">L’import local est joint au message par le backend. Les URL externes doivent être accessibles à Discord.</p>
+          </details>
+          <section class="section">
+            <h3 class="section-title">Champs personnalisés <span class="counter">${embed.fields.length} / 25</span></h3>
+            <div id="fields-list" class="fields-list"></div>
+            <button class="btn small" id="add-field" type="button" style="margin-top:9px">＋ Ajouter un champ</button>
+          </section>
+          <section class="section">
+            <div class="button-row">
+              <button class="btn small" id="duplicate-embed" type="button">Dupliquer cet embed</button>
+              <button class="btn small danger" id="remove-embed" type="button" ${state.embeds.length <= 1 ? 'disabled' : ''}>Supprimer cet embed</button>
+            </div>
+          </section>`;
+        renderFields();
+        editorRoot.querySelectorAll('[data-embed-key]').forEach(control => {
+          control.addEventListener('input', () => {
+            snapshot();
+            const key = control.dataset.embedKey;
+            if (key === 'timestamp') embed[key] = control.checked;
+            else {
+              embed[key] = control.value;
+              if (key === 'color') editorRoot.querySelectorAll('[data-embed-key="color"]').forEach(item => { if (item !== control) item.value = control.value; });
+            }
+            updateCounters();
+            renderPreview();
+            saveState();
+          });
+          control.addEventListener('change', () => { renderPreview(); saveState(); });
+        });
+        $('#add-field').addEventListener('click', () => {
+          if (embed.fields.length >= 25) return setResult('Un embed accepte 25 champs maximum.', true);
+          snapshot(); embed.fields.push({ name: '', value: '', inline: false }); renderAll();
+        });
+        $('#duplicate-embed').addEventListener('click', () => {
+          if (state.embeds.length >= 10) return setResult('Un message accepte 10 embeds maximum.', true);
+          snapshot(); state.embeds.splice(state.selected + 1, 0, JSON.parse(JSON.stringify(embed))); state.selected++; renderAll();
+        });
+        $('#remove-embed').addEventListener('click', () => {
+          if (state.embeds.length <= 1) return;
+          if (!confirm('Supprimer cet embed ?')) return;
+          snapshot(); state.embeds.splice(state.selected, 1); state.selected = Math.max(0, state.selected - 1); renderAll();
+        });
+      }
+      function renderFields() {
+        const root = $('#fields-list');
+        const embed = currentEmbed();
+        root.replaceChildren();
+        embed.fields.forEach((field, index) => {
+          const card = document.createElement('div');
+          card.className = 'field-card';
+          card.draggable = true;
+          card.dataset.fieldIndex = index;
+          card.innerHTML = `<div class="field-card-head"><span>Champ ${index + 1}</span><div class="field-controls"><button class="btn small" type="button" data-move="-1" aria-label="Monter le champ">↑</button><button class="btn small" type="button" data-move="1" aria-label="Descendre le champ">↓</button><button class="btn small danger" type="button" data-remove aria-label="Supprimer le champ">×</button></div></div>
+            <div class="form-grid">
+              <div class="field emoji-field"><label>Nom <span class="counter" data-field-counter="name">${(field.name || '').length} / 256</span></label><input id="field-name-${index}" data-field-key="name" maxlength="256" value="${safe(field.name)}" placeholder="Nom du champ"><button type="button" class="emoji-trigger" data-emoji-target="field-name-${index}" aria-label="Insérer un emoji">☻</button></div>
+              <div class="field emoji-field"><label>Valeur <span class="counter" data-field-counter="value">${(field.value || '').length} / 1 024</span></label><textarea id="field-value-${index}" data-field-key="value" maxlength="1024" placeholder="Valeur du champ">${safe(field.value)}</textarea><button type="button" class="emoji-trigger" data-emoji-target="field-value-${index}" aria-label="Insérer un emoji">☻</button></div>
+              <label class="checkline wide"><input type="checkbox" data-field-key="inline" ${field.inline ? 'checked' : ''}> Afficher en ligne</label>
+            </div>`;
+          card.querySelectorAll('[data-field-key]').forEach(input => input.addEventListener('input', () => {
+            snapshot();
+            field[input.dataset.fieldKey] = input.dataset.fieldKey === 'inline' ? input.checked : input.value;
+            renderPreview(); updateCounters(); saveState();
+          }));
+          card.querySelector('[data-remove]').addEventListener('click', () => { snapshot(); embed.fields.splice(index, 1); renderAll(); });
+          card.querySelectorAll('[data-move]').forEach(button => button.addEventListener('click', () => {
+            const next = index + Number(button.dataset.move);
+            if (next < 0 || next >= embed.fields.length) return;
+            snapshot(); [embed.fields[index], embed.fields[next]] = [embed.fields[next], embed.fields[index]]; renderAll();
+          }));
+          card.addEventListener('dragstart', event => { event.dataTransfer.setData('text/plain', String(index)); card.classList.add('dragging'); });
+          card.addEventListener('dragend', () => card.classList.remove('dragging'));
+          card.addEventListener('dragover', event => event.preventDefault());
+          card.addEventListener('drop', event => {
+            event.preventDefault();
+            const from = Number(event.dataTransfer.getData('text/plain'));
+            if (!Number.isInteger(from) || from === index) return;
+            snapshot(); const [moved] = embed.fields.splice(from, 1); embed.fields.splice(index, 0, moved); renderAll();
+          });
+          root.append(card);
+        });
+        if (!embed.fields.length) root.innerHTML = '<div class="empty">Aucun champ. Ajoutez-en pour structurer votre message.</div>';
+      }
+      function renderButtons() {
+        const root = $('#buttons-list');
+        root.replaceChildren();
+        state.buttons.forEach((button, index) => {
+          const row = document.createElement('div');
+          row.className = 'field-card form-grid';
+          row.innerHTML = `<div><label>Texte</label><input data-button-key="label" maxlength="80" value="${safe(button.label)}" placeholder="Documentation"></div><div><label>URL</label><input data-button-key="url" type="url" value="${safe(button.url)}" placeholder="https://…"></div><button class="btn small danger" data-button-remove type="button" aria-label="Supprimer le bouton">×</button>`;
+          row.querySelectorAll('[data-button-key]').forEach(input => input.addEventListener('input', () => { snapshot(); button[input.dataset.buttonKey] = input.value; renderPreview(); saveState(); }));
+          row.querySelector('[data-button-remove]').addEventListener('click', () => { snapshot(); state.buttons.splice(index, 1); renderButtons(); saveState(); });
+          root.append(row);
+        });
+        $('#button-count').textContent = `${state.buttons.length} / 5`;
+      }
+      function renderAll() {
+        state.embeds = Array.isArray(state.embeds) && state.embeds.length ? state.embeds.slice(0, 10) : defaults().embeds;
+        state.selected = Math.max(0, Math.min(Number(state.selected) || 0, state.embeds.length - 1));
+        state.embeds.forEach(embed => { if (!Array.isArray(embed.fields)) embed.fields = []; });
+        setTheme(); syncGlobalInputs(); renderEmbedTabs(); renderEditor(); renderButtons(); renderPreview(); renderGallery(); updateCounters(); updateSendAction(); saveState();
+      }
+      function addText(parent, text) { parent.append(document.createTextNode(text)); }
+      function appendDiscordText(parent, text) {
+        const pattern = /<(a?):([a-zA-Z0-9_]{2,32}):(\d{17,20})>|\[([^\]\n]+)\]\((https?:\/\/[^)\s]+)\)|(\*\*[^*\n]+\*\*|__[^_\n]+__|~~[^~\n]+~~|`[^`\n]+`|\*[^*\n]+\*)/g;
+        let last = 0, match;
+        while ((match = pattern.exec(text))) {
+          addText(parent, text.slice(last, match.index));
+          if (match[3]) {
+            const found = emojiCatalog.find(item => item.id === match[3] && item.name === match[2]);
+            if (found) {
+              const image = document.createElement('img'); image.src = found.url; image.alt = `:${found.name}:`; image.title = `:${found.name}:`; image.width = 22; image.height = 22; image.style.verticalAlign = 'middle'; parent.append(image);
+            } else addText(parent, match[0]);
+          } else if (match[4]) {
+            const link = document.createElement('a'); link.href = match[5]; link.target = '_blank'; link.rel = 'noopener noreferrer'; link.textContent = match[4]; parent.append(link);
+          } else {
+            const token = match[6];
+            const tag = token.startsWith('**') ? 'strong' : token.startsWith('__') ? 'u' : token.startsWith('~~') ? 's' : token.startsWith('`') ? 'code' : 'em';
+            const markerLength = ['strong', 'u', 's'].includes(tag) ? 2 : 1;
+            const node = document.createElement(tag); node.textContent = token.slice(markerLength, -markerLength); parent.append(node);
+          }
+          last = pattern.lastIndex;
+        }
+        addText(parent, text.slice(last));
+      }
+      function safeImage(url, img) {
+        if (!url) { img.hidden = true; img.removeAttribute('src'); return; }
+        if (!url.startsWith('data:image/')) {
+          try { const parsed = new URL(url); if (!['http:', 'https:'].includes(parsed.protocol)) throw new Error('URL'); }
+          catch { img.hidden = true; img.removeAttribute('src'); return; }
+        }
+        img.hidden = false; img.alt ||= 'Image de l’embed'; img.classList.remove('image-error');
+        img.src = url;
+        img.onerror = () => { img.hidden = false; img.removeAttribute('src'); img.alt = 'Image indisponible'; img.classList.add('image-error'); };
+      }
+      function renderPreview() {
+        const message = $('#message-preview');
+        message.classList.toggle('discord-dark', (prefs.discordTheme || 'dark') === 'dark');
+        const content = $('#preview-content'); content.replaceChildren(); appendDiscordText(content, state.content || '');
+        const embeds = $('#preview-embeds'); embeds.replaceChildren();
+        const botAvatar = $('#bot-avatar');
+        botAvatar.replaceChildren();
+        if (window.botProfile?.avatar) { const image = document.createElement('img'); image.src = window.botProfile.avatar; image.alt = ''; botAvatar.append(image); }
+        else botAvatar.textContent = 'L';
+        $('#bot-name').textContent = window.botProfile?.name || 'Bot Discord';
+        state.embeds.forEach(embed => {
+          const card = document.createElement('article');
+          card.className = 'discord-embed';
+          card.style.borderLeftColor = /^#[\da-f]{6}$/i.test(embed.color || '') ? embed.color : '#176b55';
+          const author = document.createElement('div'); author.className = 'embed-author';
+          if (embed.authorIcon) { const icon = document.createElement('img'); safeImage(embed.authorIcon, icon); if (!icon.hidden) author.append(icon); }
+          if (embed.author) { const label = document.createElement('span'); appendDiscordText(label, embed.author); author.append(label); }
+          if (author.childNodes.length) card.append(author);
+          const body = document.createElement('div'); body.className = 'embed-body';
+          const copy = document.createElement('div'); copy.className = 'embed-copy';
+          if (embed.title) {
+            const title = document.createElement('h3'); title.className = 'embed-title';
+            try {
+              const url = new URL(embed.url);
+              if (!['http:', 'https:'].includes(url.protocol)) throw new Error('URL');
+              const link = document.createElement('a'); link.href = url.toString(); link.target = '_blank'; link.rel = 'noopener noreferrer'; appendDiscordText(link, embed.title); title.append(link);
+            } catch { appendDiscordText(title, embed.title); }
+            copy.append(title);
+          }
+          if (embed.description) { const description = document.createElement('p'); description.className = 'embed-description'; appendDiscordText(description, embed.description); copy.append(description); }
+          body.append(copy);
+          if (embed.thumbnail) { const thumb = document.createElement('img'); thumb.className = 'embed-thumb'; thumb.alt = 'Miniature de l’embed'; safeImage(embed.thumbnail, thumb); body.append(thumb); }
+          card.append(body);
+          if (embed.fields?.length) {
+            const fields = document.createElement('div'); fields.className = 'preview-fields';
+            embed.fields.forEach(field => { const item = document.createElement('div'); item.className = `preview-field${field.inline ? '' : ' full'}`; const name = document.createElement('strong'); const value = document.createElement('span'); appendDiscordText(name, field.name || 'Nom du champ'); appendDiscordText(value, field.value || 'Valeur du champ'); item.append(name, value); fields.append(item); });
+            card.append(fields);
+          }
+          if (embed.image) { const image = document.createElement('img'); image.className = 'embed-image'; image.alt = 'Image principale de l’embed'; safeImage(embed.image, image); card.append(image); }
+          if (embed.footer || embed.timestamp) {
+            const footer = document.createElement('div'); footer.className = 'embed-footer';
+            if (embed.footerIcon) { const icon = document.createElement('img'); safeImage(embed.footerIcon, icon); if (!icon.hidden) footer.append(icon); }
+            appendDiscordText(footer, `${embed.footer || ''}${embed.timestamp ? `${embed.footer ? ' · ' : ''}Aujourd’hui à maintenant` : ''}`);
+            card.append(footer);
+          }
+          embeds.append(card);
+        });
+        const previewButtons = $('#preview-buttons'); previewButtons.replaceChildren();
+        state.buttons.forEach(button => {
+          if (!button.label || !button.url) return;
+          try {
+            const url = new URL(button.url);
+            if (!['http:', 'https:'].includes(url.protocol)) return;
+            const link = document.createElement('a'); link.href = url.toString(); link.target = '_blank'; link.rel = 'noopener noreferrer'; link.textContent = button.label; previewButtons.append(link);
+          } catch { }
+        });
+        if (!state.content && !state.embeds.some(embed => embed.title || embed.description || embed.image || embed.fields?.length)) embeds.innerHTML = '<div class="empty">Votre message apparaîtra ici en temps réel.</div>';
+      }
+      function updateCounters() {
+        const content = $('#message-content');
+        $('#content-count').textContent = `${content.value.length.toLocaleString('fr-FR')} / 2 000`;
+        $('#content-count').classList.toggle('over', content.value.length > 2000);
+        editorRoot.querySelectorAll('[data-counter]').forEach(counter => {
+          const input = editorRoot.querySelector(`#e-${counter.dataset.counter}`);
+          if (input) { const max = Number(input.maxLength); counter.textContent = `${input.value.length} / ${max.toLocaleString('fr-FR')}`; counter.classList.toggle('over', input.value.length > max); }
+        });
+        editorRoot.querySelectorAll('[data-field-counter]').forEach(counter => {
+          const input = counter.closest('.field')?.querySelector(`[data-field-key="${counter.dataset.fieldCounter}"]`);
+          if (input) { const max = Number(input.maxLength); counter.textContent = `${input.value.length} / ${max.toLocaleString('fr-FR')}`; counter.classList.toggle('over', input.value.length > max); }
+        });
+        const validation = $('#validation');
+        const embed = currentEmbed();
+        const chars = state.embeds.reduce((sum, item) => sum + (item.title || '').length + (item.description || '').length + (item.author || '').length + (item.footer || '').length + item.fields.reduce((fieldSum, field) => fieldSum + (field.name || '').length + (field.value || '').length, 0), 0);
+        const issues = [];
+        if (state.embeds.length > 10) issues.push('Plus de 10 embeds.');
+        if (embed.fields.length > 25) issues.push('Plus de 25 champs.');
+        if (chars > 6000) issues.push('Limite totale de 6 000 caractères dépassée.');
+        validation.textContent = issues.length ? `⚠ ${issues.join(' ')}` : `✓ ${chars.toLocaleString('fr-FR')} / 6 000 caractères d’embed`;
+        validation.classList.toggle('error', issues.length > 0);
+      }
+      function renderGallery() {
+        const root = $('#gallery'); root.replaceChildren();
+        const entries = [];
+        state.embeds.forEach((embed, index) => {
+          for (const [key, label] of [['image', 'Image principale'], ['thumbnail', 'Miniature'], ['authorIcon', 'Icône auteur'], ['footerIcon', 'Icône footer']]) {
+            if (embed[key]) entries.push({ url: embed[key], label, embed: index + 1, key, fileName: embed[`${key}Name`] });
+          }
+        });
+        entries.forEach(entry => {
+          const card = document.createElement('div'); card.className = 'gallery-item';
+          const image = document.createElement('img'); image.alt = entry.label; safeImage(entry.url, image);
+          image.tabIndex = 0;
+          image.addEventListener('click', () => openImagePreview(entry.url, entry.label));
+          image.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openImagePreview(entry.url, entry.label); } });
+          const name = document.createElement('strong');
+          try { name.textContent = entry.fileName || (entry.url.startsWith('data:') ? 'Image importée' : new URL(entry.url).hostname); }
+          catch { name.textContent = 'URL invalide'; }
+          const type = document.createElement('small'); type.textContent = `${entry.label} · Embed ${entry.embed}`;
+          const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'btn small danger'; remove.textContent = 'Retirer'; remove.style.marginTop = '5px';
+          remove.addEventListener('click', () => { snapshot(); state.embeds[entry.embed - 1][entry.key] = ''; delete state.embeds[entry.embed - 1][`${entry.key}Name`]; renderAll(); });
+          card.append(image, name, type, remove); root.append(card);
+        });
+        if (!entries.length) root.innerHTML = '<div class="empty" style="grid-column:1/-1">Les images de votre message s’afficheront ici.</div>';
+      }
+      function uploadedImageBytes() {
+        return state.embeds.reduce((sum, embed) => sum + ['image', 'thumbnail', 'authorIcon', 'footerIcon'].reduce((imageSum, key) => {
+          const value = embed[key];
+          if (typeof value !== 'string' || !value.startsWith('data:image/')) return imageSum;
+          const base64 = value.slice(value.indexOf(',') + 1);
+          return imageSum + Math.floor(base64.length * 3 / 4);
+        }, 0), 0);
+      }
+      function openImagePreview(url, label) {
+        const large = document.createElement('img');
+        large.alt = label; large.style.display = 'block'; large.style.maxWidth = '100%'; large.style.maxHeight = '68vh'; large.style.margin = '0 auto'; large.style.objectFit = 'contain';
+        safeImage(url, large);
+        $('#large-preview').replaceChildren(large);
+        $('#preview-dialog').showModal();
+      }
+      async function loadChannels() {
+        try {
+          const { guilds } = await api('/api/channels');
+          channelSelect.replaceChildren(new Option('Choisir un salon…', ''));
+          guilds.forEach(guild => {
+            const group = document.createElement('optgroup'); group.label = guild.name;
+            guild.channels.forEach(channel => group.append(new Option(`# ${channel.name}`, channel.id)));
+            if (group.children.length) channelSelect.append(group);
+          });
+          if (!channelSelect.options.length || channelSelect.options.length === 1) channelSelect.replaceChildren(new Option('Aucun salon texte disponible', ''));
+          if (state.channelId) channelSelect.value = state.channelId;
+        } catch (error) { channelSelect.replaceChildren(new Option(error.message, '')); }
+      }
+      async function loadDiscordData() {
+        try {
+          const [emojiData, bot] = await Promise.all([api('/api/emojis'), api('/api/bot')]);
+          emojiCatalog = emojiData.emojis || [];
+          primaryEmojiGuildId = emojiData.primaryGuildId || null;
+          primaryEmojiGuildName = emojiData.primaryGuildName || null;
+          window.botProfile = bot;
+          $('#connection-dot').classList.add('ready');
+          $('#connection-label').textContent = `Bot connecté · ${emojiCatalog.length} emoji(s)`;
+          renderPreview();
+        } catch (error) {
+          $('#connection-label').textContent = 'Catalogue Discord indisponible';
+          $('#emoji-source').textContent = error.message;
+          $('#emoji-grid').innerHTML = `<div class="empty">${safe(error.message)}. Aucun emoji serveur fictif n’est affiché.</div>`;
+        }
+      }
+      function populateTemplates() {
+        const select = $('#template-select'); select.replaceChildren(new Option('Choisir un modèle…', ''));
+        const group = document.createElement('optgroup'); group.label = 'Modèles LDT';
+        presets.forEach((item, index) => group.append(new Option(`${item.category} · ${item.name}`, `preset:${index}`)));
+        select.append(group);
+        if (state.customTemplates?.length) {
+          const custom = document.createElement('optgroup'); custom.label = 'Mes modèles';
+          state.customTemplates.forEach((item, index) => custom.append(new Option(item.name, `custom:${index}`)));
+          select.append(custom);
+        }
+      }
+      function templateDraft(template) {
+        return {
+          channelId: state.channelId,
+          content: template.content || '',
+          userId: '',
+          roleId: '',
+          buttons: Array.isArray(template.buttons) ? template.buttons : [],
+          embeds: [normalizeEmbed(template.embed || template.embeds?.[0])],
+          selected: 0,
+          customTemplates: state.customTemplates
+        };
+      }
+      function applyTemplate() {
+        const value = $('#template-select').value;
+        if (!value) return;
+        const [type, rawIndex] = value.split(':'); const index = Number(rawIndex);
+        const template = type === 'preset' ? presets[index] : state.customTemplates[index];
+        if (!template) return;
+        snapshot();
+        const embed = JSON.parse(JSON.stringify(template.embed || template.embeds?.[0]));
+        state.embeds = [Object.assign(defaults().embeds[0], embed)];
+        state.selected = 0; state.content = template.content || ''; state.buttons = template.buttons || [];
+        activeEditId = null; editingTemplateIndex = null; updateSendAction(); updateTemplateAction();
+        renderAll(); setResult(`Modèle « ${template.name} » appliqué.`);
+      }
+      function renderTemplateManager() {
+        const root = $('#template-list'); root.replaceChildren();
+        const query = $('#template-search').value.trim().toLocaleLowerCase('fr');
+        const entries = [
+          ...presets.map((template, index) => ({ template, type: 'preset', index })),
+          ...(state.customTemplates || []).map((template, index) => ({ template, type: 'custom', index }))
+        ].filter(({ template }) => `${template.name} ${template.category || ''} ${template.embed?.title || ''} ${template.embed?.description || ''}`.toLocaleLowerCase('fr').includes(query));
+        entries.forEach(({ template, type, index }) => {
+          const row = document.createElement('article'); row.className = 'template-card';
+          const meta = document.createElement('div'); meta.className = 'template-meta';
+          const title = document.createElement('strong'); title.textContent = template.name;
+          const details = document.createElement('small'); details.textContent = `${template.category || (type === 'preset' ? 'LDT' : 'Annonce')} · ${template.embed?.title || 'Sans titre'} · ${type === 'preset' ? 'Modèle LDT' : 'Personnalisé'}`;
+          meta.append(title, details);
+          const actions = document.createElement('div'); actions.className = 'record-actions';
+          const edit = document.createElement('button'); edit.type = 'button'; edit.className = 'btn small'; edit.textContent = type === 'preset' ? 'Personnaliser' : 'Modifier le contenu';
+          edit.addEventListener('click', () => {
+            if (type === 'preset') {
+              if (state.customTemplates.length >= 100) return setResult('La bibliothèque accepte 100 modèles personnalisés maximum.', true);
+              state.customTemplates.push({ name: `${template.name} (personnalisé)`, category: template.category, embed: normalizeEmbed(template.embed), content: template.content || '', buttons: template.buttons || [] });
+              editingTemplateIndex = state.customTemplates.length - 1;
+            } else editingTemplateIndex = index;
+            activeEditId = null;
+            updateSendAction();
+            state = templateDraft(state.customTemplates[editingTemplateIndex]);
+            $('#templates-dialog').close(); renderAll(); updateTemplateAction();
+            setResult('Modifiez le message dans l’éditeur, puis enregistrez le modèle.');
+          });
+          actions.append(edit);
+          if (type === 'custom') {
+            const rename = document.createElement('button'); rename.type = 'button'; rename.className = 'btn small'; rename.textContent = 'Renommer';
+            rename.addEventListener('click', () => {
+              const name = prompt('Nom du modèle :', template.name);
+              if (!name?.trim()) return;
+              const category = prompt('Catégorie :', template.category || 'Annonce');
+              if (category === null) return;
+              snapshot(); template.name = name.trim().slice(0, 100); template.category = category.trim().slice(0, 60) || 'Annonce';
+              saveState(true); populateTemplates(); renderTemplateManager();
+            });
+            const duplicate = document.createElement('button'); duplicate.type = 'button'; duplicate.className = 'btn small'; duplicate.textContent = 'Dupliquer';
+            duplicate.addEventListener('click', () => {
+              if (state.customTemplates.length >= 100) return setResult('La bibliothèque accepte 100 modèles personnalisés maximum.', true);
+              snapshot(); state.customTemplates.push({ ...JSON.parse(JSON.stringify(template)), name: `${template.name} (copie)` });
+              saveState(true); populateTemplates(); renderTemplateManager();
+            });
+            const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'btn small danger'; remove.textContent = 'Supprimer';
+            remove.addEventListener('click', () => {
+              if (!confirm(`Supprimer le modèle « ${template.name} » ?`)) return;
+              snapshot(); state.customTemplates.splice(index, 1);
+              if (editingTemplateIndex === index) editingTemplateIndex = null;
+              else if (editingTemplateIndex !== null && editingTemplateIndex > index) editingTemplateIndex--;
+              saveState(true); populateTemplates(); renderTemplateManager(); updateTemplateAction();
+            });
+            actions.append(rename, duplicate, remove);
+          }
+          row.append(meta, actions); root.append(row);
+        });
+        if (!entries.length) root.innerHTML = '<div class="empty">Aucun modèle correspondant à cette recherche.</div>';
+      }
+      function updateTemplateAction() {
+        const button = $('#save-template');
+        button.textContent = editingTemplateIndex === null ? '☆ Enregistrer comme modèle' : 'Enregistrer les modifications du modèle';
+      }
+      function createTemplateFromCurrent() {
+        if (state.customTemplates.length >= 100) return setResult('La bibliothèque accepte 100 modèles personnalisés maximum.', true);
+        const name = prompt('Nom du modèle d’annonce :');
+        if (!name?.trim()) return;
+        const category = prompt('Catégorie du modèle :', 'Annonce');
+        if (category === null) return;
+        snapshot();
+        state.customTemplates.push({
+          name: name.trim().slice(0, 100),
+          category: category.trim().slice(0, 60) || 'Annonce',
+          embed: normalizeEmbed(currentEmbed()),
+          content: state.content,
+          buttons: JSON.parse(JSON.stringify(state.buttons))
+        });
+        saveState(true); populateTemplates(); renderTemplateManager(); setResult(`Modèle « ${name.trim()} » créé.`);
+      }
+      function loadTemplateManager() {
+        $('#template-search').value = '';
+        renderTemplateManager();
+        $('#templates-dialog').showModal();
+      }
+      async function loadSentHistory() {
+        const root = $('#history-list'); root.innerHTML = '<div class="empty">Chargement de l’historique…</div>';
+        try {
+          const data = await api('/api/sent');
+          sentRecords = Array.isArray(data.messages) ? data.messages : [];
+          renderSentHistory();
+        } catch (error) {
+          root.replaceChildren();
+          const message = document.createElement('div'); message.className = 'empty'; message.textContent = `Impossible de charger l’historique : ${error.message}`; root.append(message);
+        }
+      }
+      function renderSentHistory() {
+        const root = $('#history-list'); root.replaceChildren();
+        const query = $('#history-search').value.trim().toLocaleLowerCase('fr');
+        const records = sentRecords.filter(record => {
+          const draft = record.draft || {};
+          const text = `${record.messageId} ${record.channelName} ${record.channelId} ${draft.content} ${(draft.embeds || []).map(embed => `${embed.title} ${embed.description}`).join(' ')}`.toLocaleLowerCase('fr');
+          return text.includes(query);
+        });
+        records.forEach(record => {
+          const row = document.createElement('article'); row.className = 'record-card';
+          const meta = document.createElement('div'); meta.className = 'record-meta';
+          const title = document.createElement('strong'); title.textContent = (record.draft?.embeds || []).map(embed => embed.title).filter(Boolean).join(' · ') || record.draft?.content?.slice(0, 90) || 'Message sans titre';
+          const details = document.createElement('small');
+          const date = new Date(record.createdAt);
+          const dateText = Number.isNaN(date.getTime()) ? 'Date inconnue' : date.toLocaleString('fr-FR');
+          details.textContent = `#${record.channelName || record.channelId} · ${dateText} · ID `;
+          const id = document.createElement('code'); id.className = 'id-code'; id.textContent = record.messageId;
+          details.append(id); meta.append(title, details);
+          const actions = document.createElement('div'); actions.className = 'record-actions';
+          const edit = document.createElement('button'); edit.type = 'button'; edit.className = 'btn small primary'; edit.textContent = 'Charger / modifier';
+          edit.addEventListener('click', () => {
+            if (!record.draft) return setResult('Le brouillon archivé de ce message est indisponible.', true);
+            snapshot(); state = normalizeState(record.draft); activeEditId = record.messageId; editingTemplateIndex = null; updateTemplateAction();
+            $('#history-dialog').close(); renderAll(); updateSendAction();
+            setResult(`Message ${record.messageId} chargé. Vos changements modifieront le message Discord existant.`);
+          });
+          const copy = document.createElement('button'); copy.type = 'button'; copy.className = 'btn small'; copy.textContent = 'Copier l’ID';
+          copy.addEventListener('click', async () => {
+            try { await navigator.clipboard.writeText(record.messageId); setResult(`ID ${record.messageId} copié.`); }
+            catch (error) { setResult(`Copie de l’ID impossible : ${error.message}`, true); }
+          });
+          actions.append(edit, copy);
+          if (record.url) {
+            const link = document.createElement('a'); link.className = 'btn small'; link.href = record.url; link.target = '_blank'; link.rel = 'noopener noreferrer'; link.textContent = 'Ouvrir ↗'; actions.append(link);
+          }
+          row.append(meta, actions); root.append(row);
+        });
+        if (!records.length) root.innerHTML = '<div class="empty">Aucun message archivé ne correspond à la recherche.</div>';
+      }
+      function updateSendAction() {
+        $('#submit').textContent = activeEditId ? `Modifier le message ${activeEditId} ↗` : 'Envoyer dans Discord ↗';
+        $('#send-top').textContent = activeEditId ? 'Enregistrer les modifications ↗' : 'Envoyer ↗';
+        $('#cancel-edit').classList.toggle('hidden', !activeEditId);
+      }
+      function openEmojiPicker(target) {
+        emojiTarget = target;
+        emojiTab = 'LDT';
+        $('#emoji-search').value = '';
+        renderEmojiPicker();
+        $('#emoji-dialog').showModal();
+      }
+      function renderEmojiPicker() {
+        const hasOtherServers = emojiCatalog.some(item => primaryEmojiGuildId && item.guildId !== primaryEmojiGuildId);
+        const tabs = ['LDT', ...(hasOtherServers ? ['Autres serveurs'] : []), 'Unicode', 'Récents', 'Favoris'];
+        const tabRoot = $('#emoji-tabs'); tabRoot.replaceChildren();
+        tabs.forEach(tab => {
+          const button = document.createElement('button'); button.type = 'button'; button.className = `btn small${emojiTab === tab ? ' primary' : ''}`; button.textContent = tab;
+          button.addEventListener('click', () => { emojiTab = tab; renderEmojiPicker(); }); tabRoot.append(button);
+        });
+        const grid = $('#emoji-grid'); grid.replaceChildren();
+        const query = $('#emoji-search').value.trim().toLowerCase();
+        let items = [];
+        const asEmojiItem = item => ({ kind: 'custom', name: item.name, id: item.id, animated: item.animated, url: item.url, value: `<${item.animated ? 'a' : ''}:${item.name}:${item.id}>` });
+        if (emojiTab === 'LDT') items = emojiCatalog.filter(item => !primaryEmojiGuildId || item.guildId === primaryEmojiGuildId).map(asEmojiItem);
+        if (emojiTab === 'Autres serveurs') items = emojiCatalog.filter(item => item.guildId !== primaryEmojiGuildId).map(asEmojiItem);
+        if (emojiTab === 'Unicode') items = unicodeGroups.flatMap(group => group.items.map(value => ({ kind: 'unicode', name: `${group.name} ${value}`, value })));
+        if (emojiTab === 'Récents' || emojiTab === 'Favoris') items = (emojiTab === 'Récents' ? emojiState.recent : emojiState.favorites).map(value => value.startsWith('custom:') ? emojiCatalog.map(item => ({ kind: 'custom', name: item.name, id: item.id, animated: item.animated, url: item.url, value: `<${item.animated ? 'a' : ''}:${item.name}:${item.id}>` })).find(item => `custom:${item.id}` === value) : ({ kind: 'unicode', name: value, value })).filter(Boolean);
+        items = items.filter(item => `${item.name} ${item.id || ''}`.toLowerCase().includes(query));
+        $('#emoji-source').textContent = emojiTab === 'LDT'
+          ? `${primaryEmojiGuildName || 'Serveurs accessibles'} · ${items.length} emoji(s)`
+          : emojiTab === 'Autres serveurs' ? `${items.length} emoji(s) · utilisabilité selon les règles Discord`
+            : `${emojiTab} · insertion à la position du curseur`;
+        items.forEach(item => {
+          const button = document.createElement('button'); button.type = 'button'; button.className = 'emoji-item'; button.title = item.kind === 'custom' ? `:${item.name}: · ID ${item.id}${item.animated ? ' · animé' : ''}` : item.name;
+          if (item.kind === 'custom') { const image = document.createElement('img'); image.src = item.url; image.alt = `:${item.name}:`; button.append(image); }
+          else { const value = document.createElement('span'); value.className = 'unicode'; value.textContent = item.value; button.append(value); }
+          const caption = document.createElement('small'); caption.textContent = item.kind === 'custom' ? `${item.name}${item.animated ? ' · GIF' : ''}` : item.name; button.append(caption);
+          button.addEventListener('click', () => insertEmoji(item));
+          button.addEventListener('contextmenu', event => { event.preventDefault(); toggleFavorite(item); });
+          grid.append(button);
+        });
+        if (!items.length) grid.innerHTML = `<div class="empty" style="grid-column:1/-1">${emojiTab === 'LDT' && !emojiCatalog.length ? 'Le bot n’a retourné aucun emoji serveur.' : 'Aucun résultat.'}</div>`;
+      }
+      function emojiStorageValue(item) { return item.kind === 'custom' ? `custom:${item.id}` : item.value; }
+      function toggleFavorite(item) {
+        const value = emojiStorageValue(item);
+        emojiState.favorites = emojiState.favorites.includes(value) ? emojiState.favorites.filter(item => item !== value) : [...emojiState.favorites, value].slice(-100);
+        saveEmojiState(); setResult('Favori emoji mis à jour.'); renderEmojiPicker();
+      }
+      function insertEmoji(item) {
+        const target = document.getElementById(emojiTarget);
+        if (!target) { $('#emoji-dialog').close(); return; }
+        const text = item.value;
+        const start = target.selectionStart ?? target.value.length;
+        const end = target.selectionEnd ?? start;
+        target.value = `${target.value.slice(0, start)}${text}${target.value.slice(end)}`;
+        target.focus(); target.setSelectionRange(start + text.length, start + text.length);
+        target.dispatchEvent(new Event('input', { bubbles: true }));
+        const recent = emojiStorageValue(item);
+        emojiState.recent = [recent, ...emojiState.recent.filter(value => value !== recent)].slice(0, 40);
+        saveEmojiState(); $('#emoji-dialog').close();
+      }
+      function downloadJson(name, data) {
+        const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
+        const link = document.createElement('a'); link.href = url; link.download = name; link.click(); URL.revokeObjectURL(url);
+      }
+      function exportData() { downloadJson('ldt-embed.json', { schemaVersion: 1, ...state }); }
+      function applyPrefsToForm() {
+        $('#setting-theme').value = prefs.theme; $('#setting-accent').value = prefs.accent;
+        $('#setting-density').value = prefs.density; $('#setting-layout').value = prefs.layout;
+        $('#setting-autosave').checked = prefs.autosave; $('#setting-confirm').checked = prefs.confirmSend;
+        $('#setting-emoji-size').value = prefs.emojiSize;
+      }
+      function bindEvents() {
+        $('#add-embed').addEventListener('click', () => {
+          if (state.embeds.length >= 10) return setResult('Un message accepte 10 embeds maximum.', true);
+          snapshot(); state.embeds.push(JSON.parse(JSON.stringify(defaults().embeds[0]))); state.selected = state.embeds.length - 1; renderAll();
+        });
+        $('#add-button').addEventListener('click', () => {
+          if (state.buttons.length >= 5) return setResult('Un message accepte au maximum cinq boutons URL.', true);
+          snapshot(); state.buttons.push({ label: '', url: '' }); renderButtons(); saveState();
+        });
+        $('#add-image').addEventListener('click', () => $('#image-file').click());
+        $('#image-file').addEventListener('change', event => {
+          const file = event.target.files?.[0]; event.target.value = ''; if (!file) return;
+          if (!['image/png', 'image/jpeg', 'image/gif', 'image/webp'].includes(file.type)) return setResult('Format refusé. Utilisez PNG, JPEG, GIF ou WebP.', true);
+          if (file.size > 1024 * 1024) return setResult('Chaque image importée est limitée à 1 Mo pour préserver le brouillon local.', true);
+          if (uploadedImageBytes() + file.size > 3 * 1024 * 1024) return setResult('Les images importées du brouillon sont limitées à 3 Mo au total.', true);
+          const reader = new FileReader();
+          reader.onerror = () => setResult('Impossible de lire ce fichier image.', true);
+          reader.onload = () => {
+            snapshot(); currentEmbed()[$('#image-target').value] = String(reader.result); currentEmbed()[`${$('#image-target').value}Name`] = file.name; renderAll(); setResult(`${file.name} ajouté à l’embed.`);
+          };
+          reader.readAsDataURL(file);
+        });
+        $('#message-content').addEventListener('input', event => { snapshot(); state.content = event.target.value; renderPreview(); updateCounters(); saveState(); });
+        $('#user-id').addEventListener('input', event => { snapshot(); state.userId = event.target.value; saveState(); });
+        $('#role-id').addEventListener('input', event => { snapshot(); state.roleId = event.target.value; saveState(); });
+        channelSelect.addEventListener('change', () => { state.channelId = channelSelect.value; saveState(); });
+        document.addEventListener('click', event => {
+          const trigger = event.target.closest('[data-emoji-target]');
+          if (trigger) openEmojiPicker(trigger.dataset.emojiTarget);
+          const close = event.target.closest('[data-close]');
+          if (close) document.getElementById(close.dataset.close).close();
+        });
+        $('#emoji-search').addEventListener('input', renderEmojiPicker);
+        $('#apply-template').addEventListener('click', applyTemplate);
+        $('#templates-open').addEventListener('click', loadTemplateManager);
+        $('#template-search').addEventListener('input', renderTemplateManager);
+        $('#template-create').addEventListener('click', createTemplateFromCurrent);
+        $('#save-template').addEventListener('click', () => {
+          if (editingTemplateIndex === null) return createTemplateFromCurrent();
+          const template = state.customTemplates[editingTemplateIndex];
+          if (!template) { editingTemplateIndex = null; updateTemplateAction(); return; }
+          snapshot();
+          template.embed = normalizeEmbed(currentEmbed());
+          template.content = state.content;
+          template.buttons = JSON.parse(JSON.stringify(state.buttons));
+          saveState(true); populateTemplates(); renderTemplateManager(); setResult(`Modèle « ${template.name} » mis à jour.`);
+        });
+        $('#layout-toggle').addEventListener('click', () => {
+          prefs.layout = prefs.layout === 'three' ? 'two' : prefs.layout === 'two' ? 'focus' : 'three'; savePrefs(); setTheme();
+        });
+        $('#discord-theme').addEventListener('click', () => {
+          prefs.discordTheme = (prefs.discordTheme || 'dark') === 'dark' ? 'light' : 'dark';
+          $('#discord-theme').textContent = `Thème Discord : ${prefs.discordTheme === 'dark' ? 'sombre' : 'clair'}`; savePrefs(); renderPreview();
+        });
+        $('#preview-expand').addEventListener('click', () => { $('#large-preview').replaceChildren($('#message-preview').cloneNode(true)); $('#preview-dialog').showModal(); });
+        $('#history-open').addEventListener('click', () => { $('#history-search').value = ''; loadSentHistory(); $('#history-dialog').showModal(); });
+        $('#history-refresh').addEventListener('click', loadSentHistory);
+        $('#history-search').addEventListener('input', renderSentHistory);
+        $('#cancel-edit').addEventListener('click', () => { activeEditId = null; state = normalizeState(state); updateSendAction(); setResult('Modification annulée. Le brouillon reste chargé.'); });
+        $('#export').addEventListener('click', exportData);
+        $('#copy-json').addEventListener('click', async () => { try { await navigator.clipboard.writeText(JSON.stringify({ schemaVersion: 1, ...state }, null, 2)); setResult('JSON copié.'); } catch (error) { setResult(`Copie impossible : ${error.message}`, true); } });
+        $('#copy-content').addEventListener('click', async () => { try { await navigator.clipboard.writeText(state.content || state.embeds.map(item => [item.title, item.description].filter(Boolean).join('\n')).join('\n\n')); setResult('Contenu copié.'); } catch (error) { setResult(`Copie impossible : ${error.message}`, true); } });
+        $('#import').addEventListener('click', () => $('#import-file').click());
+        $('#import-file').addEventListener('change', async event => {
+          const file = event.target.files?.[0]; event.target.value = ''; if (!file) return;
+          try {
+            const data = JSON.parse(await file.text());
+            const imported = Array.isArray(data.embeds) ? data : { ...data, embeds: [data.embed || data] };
+            if (!Array.isArray(imported.embeds) || imported.embeds.length < 1 || imported.embeds.length > 10
+              || imported.embeds.some(embed => !embed || typeof embed !== 'object' || Array.isArray(embed)
+                || (Array.isArray(embed.fields) && embed.fields.length > 25))) {
+              throw new Error('Format invalide : 1 à 10 embeds valides attendus.');
+            }
+            if (imported.buttons != null && (!Array.isArray(imported.buttons) || imported.buttons.length > 5)) {
+              throw new Error('Format invalide : 5 boutons URL maximum.');
+            }
+            snapshot(); state = normalizeState(imported); activeEditId = null; editingTemplateIndex = null; updateTemplateAction(); renderAll(); populateTemplates(); setResult('Configuration importée.');
+          } catch (error) { setResult(`Import impossible : ${error.message}`, true); }
+        });
+        $('#reset').addEventListener('click', () => { if (!confirm('Effacer le brouillon actuel et repartir de zéro ?')) return; snapshot(); const channel = state.channelId; state = defaults(); state.channelId = channel; activeEditId = null; editingTemplateIndex = null; updateTemplateAction(); renderAll(); setResult('Nouveau brouillon prêt.'); });
+        $('#settings-open').addEventListener('click', () => { applyPrefsToForm(); $('#settings-dialog').showModal(); });
+        for (const id of ['setting-theme', 'setting-accent', 'setting-density', 'setting-layout', 'setting-autosave', 'setting-confirm', 'setting-emoji-size']) {
+          $(`#${id}`).addEventListener('change', () => {
+            prefs = { ...prefs, theme: $('#setting-theme').value, accent: $('#setting-accent').value, density: $('#setting-density').value, layout: $('#setting-layout').value, autosave: $('#setting-autosave').checked, confirmSend: $('#setting-confirm').checked, emojiSize: $('#setting-emoji-size').value };
+            savePrefs(); setTheme();
+          });
+        }
+        $('#export-settings').addEventListener('click', () => downloadJson('ldt-studio-preferences.json', prefs));
+        $('#reset-settings').addEventListener('click', () => { prefs = defaultPrefs(); savePrefs(); applyPrefsToForm(); setTheme(); renderPreview(); });
+        document.querySelectorAll('[data-mobile]').forEach(button => button.addEventListener('click', () => { mobileView = button.dataset.mobile; $('#studio').dataset.mobileView = mobileView; }));
+        $('#undo').addEventListener('click', () => restoreHistory(history, future));
+        $('#redo').addEventListener('click', () => restoreHistory(future, history));
+        document.addEventListener('keydown', event => {
+          if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'z') { event.preventDefault(); restoreHistory(history, future); }
+          if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'y') { event.preventDefault(); restoreHistory(future, history); }
+          if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 's') { event.preventDefault(); saveState(true); setResult('Brouillon sauvegardé.'); }
+        });
+        $('#send-top').addEventListener('click', () => $('#submit').click());
+        form.addEventListener('submit', async event => {
+          event.preventDefault();
+          if (!state.channelId) return setResult('Choisissez un salon de destination.', true);
+          if (prefs.confirmSend && !confirm('Envoyer ce message dans le salon sélectionné ?')) return;
+          const submit = $('#submit'); if (submit.disabled) return;
+          submit.disabled = true; setResult('Envoi en cours…');
+          const payload = { channelId: state.channelId, content: state.content, userId: state.userId, roleId: state.roleId, buttons: state.buttons, embeds: state.embeds };
+          if (activeEditId) payload.messageId = activeEditId;
+          try {
+            const result = await api(activeEditId ? '/api/edit' : '/api/send', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+            setResult(result.message);
+            if (result.url) { const link = document.createElement('a'); link.href = result.url; link.target = '_blank'; link.rel = 'noopener noreferrer'; link.textContent = ' Ouvrir le message'; $('#result').append(link); }
+            if (activeEditId) { activeEditId = null; updateSendAction(); }
+            await loadSentHistory();
+          } catch (error) { setResult(error.message, true); }
+          finally { submit.disabled = false; }
+        });
+      }
+      window.matchMedia?.('(prefers-color-scheme: dark)').addEventListener?.('change', () => { if (prefs.theme === 'system') setTheme(); });
+      bindEvents(); populateTemplates(); renderAll(); loadChannels(); loadDiscordData();
+    })();
   </script>
 </body>
 </html>
